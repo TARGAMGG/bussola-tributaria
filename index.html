@@ -326,6 +326,26 @@ function build(a){
     } else if(renda>6e5)add(pf,{t:'Separe dinheiro para o imposto mínimo de renda alta',prazo:'Até abril/2027',quem:'Você',tipo:'',valor:renda*rate,valorLab:'estimado',
       steps:[`Reserve cerca de ${brl(renda*rate/12)} por mês.`,'Junte os informes de rendimentos de todas as fontes.'],
       msg:'Olá! Minha renda anual passa de R$ 600 mil. Pode projetar o IRPF mínimo da declaração de 2027?',why:'Quem recebe mais de R$ 600 mil por ano paga um mínimo de IR, inclusive sobre dividendos.'});
+    // família como sócia: filhos (inclusive menores) recebendo lucros como sócios
+    if(div>0&&dep>=1&&(div/nemp>50000||renda>6e5)){
+      const irm=r=>r<=6e5?0:(r>=1.2e6?r*.10:r*(r/6e4/100-.10));
+      const nf=Math.min(dep,3), cota=div*12/(nf+1);
+      const hoje=Math.max(irm(renda), div/nemp>50000?div*.1*12:0);
+      const depois=Math.max(irm(trib+alugA+cota), cota/12/nemp>50000?cota*.1:0)+nf*Math.max(irm(cota), cota/12/nemp>50000?cota*.1:0);
+      const ganho=hoje-depois;
+      if(ganho>10000){ economia+=ganho;
+        add(pf,{t:`Família como sócia: dividir os lucros com ${nf===1?'seu filho':`seus ${nf} filhos`} pode economizar até ${brl(ganho)} por ano`,prazo:'Antes das distribuições de 2027',quem:'Contador + advogado',tipo:'cinza',valor:ganho,valorLab:'menos IR/ano',
+          steps:[`Hoje: ${brl(div)} por mês de lucros na sua pessoa física. Com ${nf+1} sócios da família, cada um receberia cerca de ${brl(cota/12)} por mês.`,
+            'Filhos menores podem ser sócios de limitada com o capital totalmente integralizado, sem cargo de administração e representados (até 16 anos) ou assistidos (16 a 18) pelos pais.',
+            'Eles recebem lucros como sócios, não salário: pró-labore exige trabalho, e menor de 16 anos não pode trabalhar.',
+            'As quotas passam aos filhos por doação, com ITCMD sobre o valor delas. O dinheiro é deles: os pais administram enquanto forem menores.',
+            'Cada filho faz a própria declaração de IR. Se continuar como seu dependente, a renda volta para a sua declaração.',
+            'O contrato social precisa prever a nova divisão; distribuição fora da proporção das quotas só com cláusula expressa.'],
+          msg:`Olá! Recebo cerca de ${brl(div)} por mês de lucros. Quero avaliar a entrada dos meus ${nf===1?'filho':`${nf} filhos`} como sócios (doação de quotas, capital integralizado, sem administração), para dividir os lucros abaixo de R$ 50 mil por mês por pessoa e do limite do IR mínimo. Pode analisar ITCMD, contrato social e o risco de questionamento?`,
+          why:'A Lei 15.270/2025 retém 10% dos lucros acima de R$ 50 mil por mês por pessoa e cobra um IR mínimo de quem passa de R$ 600 mil por ano. A conta é por pessoa: mais sócios da família dividem a renda.',
+          risco:{exp:ganho*1.75*1.15,itens:['Sem propósito além do imposto, o fisco pode tratar a entrada dos filhos como simulação e cobrar a diferença com multa.','A doação das quotas é definitiva: o patrimônio passa a ser dos filhos.','Por isso é ação cinza: só com parecer de advogado e contrato social ajustado.']}});
+      }
+    }
     if(rm>0&&rm<=7350&&has(a,'salario'))add(pf,{t:rm<=5000?'Seu salário fica isento de IR desde 2026':'Seu IR sobre o salário diminuiu em 2026',prazo:'Para saber',quem:'Você',tipo:'ok',
       steps:['Confira no holerite se a retenção já foi reduzida.','Se não, avise o RH.'],msg:'Olá, RH! Pela Lei 15.270/2025 minha retenção de IR deveria ter diminuído. Podem conferir?',
       why:'A Lei 15.270/2025 zerou o IR de quem ganha até R$ 5 mil e reduziu até R$ 7.350 por mês.'});
