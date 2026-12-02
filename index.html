@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Descubra onde pagar menos imposto ou receber dinheiro de volta: IPTU, IPVA, ITBI, combustível, IR e impostos da empresa.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-family:system-ui,sans-serif;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Bússola Tributária · TARGA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: assistente de uma pergunta por tela que termina num plano de ação com tarefas, prazos e mensagens prontas. */
+:root{
+  --bg:#F6F3EC; --surface:#FFFFFF; --ink:#0F2740; --muted:#5B6470; --line:#E2DBCB;
+  --accent:#0F2740; --accent-ink:#FFFFFF; --accent-soft:#F7E6D2; --tax:#A35F1C; --gold:#D88A3B;
+  --good:#1F7A3E; --good-soft:#E3F2E7; --warn:#A86500; --warn-soft:#FBEFD9; --crit:#B3261E; --crit-soft:#FBE4E2;
+  --display:"Montserrat","Segoe UI",system-ui,sans-serif;
+  --body:"Montserrat","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A1B2D; --surface:#0F2740; --ink:#F2EEE6; --muted:#8FA4B8; --line:#22405C;
+  --accent:#E39A4E; --accent-ink:#0F2740; --accent-soft:#3A2A17; --tax:#E8A462; --gold:#E39A4E;
+  --good:#6FD08F; --good-soft:#163222; --warn:#F2B75B; --warn-soft:#382A12; --crit:#F28B82; --crit-soft:#3A1A18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1B2D; --surface:#0F2740; --ink:#F2EEE6; --muted:#8FA4B8; --line:#22405C;
+  --accent:#E39A4E; --accent-ink:#0F2740; --accent-soft:#3A2A17; --tax:#E8A462; --gold:#E39A4E;
+  --good:#6FD08F; --good-soft:#163222; --warn:#F2B75B; --warn-soft:#382A12; --crit:#F28B82; --crit-soft:#3A1A18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 48px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:-.01em}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}
+.logo span{color:var(--gold)}
+.logo .mk{width:34px;height:34px;border-radius:9px;background:#0F2740;display:grid;place-items:center;flex:none}
+.logo .mk svg{width:22px;height:22px}
+.logo small{display:block;font-family:var(--body);font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:1px}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{width:140px;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,30px);display:flex;flex-direction:column;gap:18px}
+.q{font-family:var(--display);font-weight:700;font-size:clamp(24px,4vw,32px);line-height:1.15;margin:0;text-wrap:balance}
+.hint{margin:-8px 0 0;color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opt{appearance:none;font:inherit;text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.opt b{font-weight:600}
+.opt small{color:var(--muted);font-size:13px}
+.opt:hover{border-color:var(--accent)}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.inrow{display:flex;flex-direction:column;gap:6px}
+.inrow label{font-weight:600}
+.money{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:4px 14px}
+.money span{color:var(--muted);font-weight:600}
+.money input{flex:1;min-width:0;font:inherit;font-size:22px;font-family:var(--mono);border:0;background:transparent;color:var(--ink);padding:10px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:5px 11px;cursor:pointer}
+.chip:hover{color:var(--ink);border-color:var(--accent)}
+.nav{display:flex;justify-content:space-between;gap:10px}
+.btn{font:inherit;font-weight:700;border-radius:10px;padding:12px 20px;cursor:pointer;border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* plano */
+.ph{display:flex;flex-direction:column;gap:6px}
+.ph .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.ph h2{font-family:var(--display);font-size:clamp(26px,4.5vw,36px);line-height:1.1;margin:0;text-wrap:balance}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.stats{grid-template-columns:minmax(0,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .n{font-family:var(--mono);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .l{font-size:13px;color:var(--muted)}
+.actions{display:flex;flex-direction:column;gap:12px;counter-reset:a}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;border-left:6px solid var(--accent)}
+.act.urg{border-left-color:var(--crit)} .act.nao{border-left-color:var(--crit);background:var(--crit-soft)} .act.ok{border-left-color:var(--good)}
+.ahead{display:flex;gap:12px;align-items:flex-start}
+.ahead .num{counter-increment:a;font-family:var(--mono);font-weight:600;font-size:14px;color:var(--muted);min-width:22px;padding-top:3px}
+.ahead .num::before{content:counter(a)}
+.ahead h3{margin:0;font-size:18px;line-height:1.3;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-left:34px}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.tag.d{color:var(--crit);border-color:transparent;background:var(--crit-soft)}
+.tag.m{color:var(--good);border-color:transparent;background:var(--good-soft);font-family:var(--mono)}
+.steps{margin:0 0 0 34px;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.msg{margin-left:34px;display:flex;flex-direction:column;gap:6px}
+.msg .lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.msg pre{margin:0;white-space:pre-wrap;font-family:var(--body);font-size:14px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:12px}
+.copy{align-self:flex-start;font:inherit;font-size:13px;font-weight:600;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:8px;padding:6px 12px;cursor:pointer}
+details.why{margin-left:34px;font-size:13.5px;color:var(--muted)}
+details.why summary{cursor:pointer;font-weight:600}
+.foot{font-size:12.5px;color:var(--muted)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:8px 0 -2px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.sec h3{margin:0;font-family:var(--display);font-size:20px}
+.sec span{font-size:13px;color:var(--muted)}
+.blk{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.txt{font:inherit;font-family:var(--mono);font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.again{display:flex;gap:10px;flex-wrap:wrap}
+textarea.txt{font-family:var(--body);font-size:15px;resize:vertical;line-height:1.45}
+.iabox{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.iastat{margin:0;color:var(--muted);font-size:14px}
+.iaresumo{margin:0;font-size:16px;font-weight:600}
+.tag.ia{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.iaqs{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.iaqs h4{margin:0;font-family:var(--display);font-size:18px}
+.iachat{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.iaans{display:flex;flex-direction:column;gap:10px}
+.iamsg{display:flex;flex-direction:column;gap:4px}
+.iamsg p{margin:0;white-space:pre-wrap}
+.iaq{font-weight:600}
+.iaa{background:var(--bg);border-radius:10px;padding:10px 12px}
+.act.cinza{border-left-color:var(--warn)}
+.tag.z{color:var(--warn);border-color:transparent;background:var(--warn-soft)}
+.risk{margin-left:34px;display:flex;flex-direction:column;gap:6px;background:var(--warn-soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.risk b{color:var(--warn)}
+.risk ul{margin:0;padding-left:18px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+@media (prefers-reduced-motion:no-preference){.card,.act{animation:in .25s ease both}@keyframes in{from{transform:translateY(6px)}to{transform:none}}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="logo"><div class="mk"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="14" fill="none" stroke="#FFFFFF" stroke-width="7"/><path d="M22 12 26 22 22 32 18 22Z" fill="#D88A3B"/></svg></div><div>Bússola <span>Tributária</span><small>TARGA Wealth</small></div></div>
+    <div class="prog" id="prog"><div class="bar"><i id="barfill" style="width:0"></i></div><span id="progtxt"></span></div>
+  </header>
+  <main id="app"></main>
+  <p class="foot">Simulador com regras da reforma tributária (LC 214/2025, LC 224/2025, Lei 15.270/2025), da legislação do IRPF e alíquotas de outubro/2026, ainda sujeitas a ajustes do Senado. Não substitui seu contador ou advogado. Suas respostas ficam só neste navegador.</p>
+</div>
+
+<script>
+(function(){
+const app=document.getElementById('app');
+const brl=v=>Math.round(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pct=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const CBS27=0.113, IVA_REF=0.2791; // IVA_REF: estimativa IBS+CBS do sistema completo, Resolução CGIBS 14/2026
+/* Parâmetros (out/2026) — revisar a cada ano */
+const P={dep:2275.08, edu:3561.50, simpTeto:16754.34, mei:81000, simplesTeto:4.8e6, ipva:{SP:.04,RJ:.04,MG:.04,PR:.019,SC:.02,RS:.03,outro:.03}};
+const EMPTY=()=>({notas:{},frente:'',renda:[],bens:[],nemp:1,nimo:0,ncar:0,dep:'0'});
+const EXEMPLO={frente:'ambos',uf:'SP',renda:['prolabore','dividendos','alugueis'],rendamensal:15000,dep:'2',saude:18000,educ:30000,pgbl:'nao',decl:'simplificada',
+  ncar:3,carval:400000,caruso:'misto',gcarro:3000,lazer:['praia','barco'],lazval:4000000,lazuso:'medio',lazalug:'poderia',div:70000,nemp:1,alug:19000,nimo:4,
+  nat:'ltda',reg:'real',cnae:'7020-4/00',ativ:'servico_b2b',fat:120000,folha:22000,prolab:8000,cli:'empresas',comp:'medio',marg:'alta',bens:['socio_imovel','usogratis'],divida:['nenhum'],iptu:6000,itbi:'sim',itbival:900000,itbipago:36000,sit:['carroantigo','acoes','doacao']};
+let A=EMPTY();
+
+const isPF=a=>a.frente!=='pj', isPJ=a=>a.frente!=='pf';
+const has=(a,k)=>(a.renda||[]).includes(k);
+const CNAE=[[/^62|^63/,'servico_b2b'],[/^70|^73|^74|^82/,'servico_b2b'],[/^69|^71|^72/,'liberal'],[/^86|^87|^85/,'saude_edu'],[/^4[5-7]/,'comercio'],[/^(1\d|2\d|3[0-3])/,'industria'],[/^9602|^93|^96/,'servico_b2c']];
+const UF=[['SP','São Paulo'],['RJ','Rio de Janeiro'],['MG','Minas Gerais'],['PR','Paraná'],['SC','Santa Catarina'],['RS','Rio Grande do Sul'],['outro','Outro estado']];
+
+const Q=[
+ {id:'frente',blk:'Início',q:'Para quem é o plano?',opts:[['pf','Para mim, pessoa física'],['pj','Para minha empresa'],['ambos','Os dois','eu e minha empresa, somados']]},
+ {id:'uf',blk:'Início',q:'Em que estado você mora (ou a empresa fica)?',opts:UF},
+ /* ---------- PESSOA FÍSICA ---------- */
+ {id:'renda',blk:'Você',q:'De onde vem sua renda?',hint:'Marque todas.',when:isPF,multi:true,opts:[
+   ['salario','Salário','CLT ou servidor'],['prolabore','Pró-labore','sou sócio e retiro salário'],['dividendos','Lucros da empresa','dividendos'],
+   ['autonomo','Trabalho como autônomo','recebo de pessoas físicas'],['alugueis','Aluguéis'],['aposent','Aposentadoria'],['invest','Investimentos']]},
+ {id:'rendamensal',blk:'Você',q:'Quanto você ganha por mês de salário, pró-labore ou trabalho autônomo?',hint:'Valor bruto, antes do imposto. Sem dividendos e aluguéis.',when:a=>isPF(a)&&['salario','prolabore','autonomo','aposent'].some(k=>has(a,k)),money:true,chips:[5000,10000,20000,40000]},
+ {id:'dep',blk:'Você',q:'Quantos dependentes você tem?',hint:'Filhos, cônjuge sem renda, pais que você sustenta.',when:isPF,opts:[['0','Nenhum'],['1','1'],['2','2'],['3','3 ou mais']]},
+ {id:'saude',blk:'Você',q:'Quanto a família gasta por ano com médicos, dentistas, psicólogos, exames e plano de saúde?',when:isPF,money:true,chips:[0,10000,25000,50000]},
+ {id:'educ',blk:'Você',q:'Quanto a família gasta por ano com escola e faculdade?',hint:'Mensalidades. Cursos livres, idiomas e material não contam.',when:isPF,money:true,chips:[0,15000,40000,80000]},
+ {id:'pgbl',blk:'Você',q:'Você tem previdência privada?',when:a=>isPF(a)&&(has(a,'salario')||has(a,'prolabore')||has(a,'autonomo')),opts:[['pgbl','Sim, PGBL'],['vgbl','Sim, VGBL'],['nao','Não tenho'],['naosei','Não sei qual']]},
+ {id:'decl',blk:'Você',q:'Como você faz a declaração do Imposto de Renda?',when:isPF,opts:[['completa','Modelo completo'],['simplificada','Modelo simplificado'],['naosei','Não sei, o contador faz'],['nao','Não declaro']]},
+ {id:'iptu',blk:'Você',q:'Quanto você paga de IPTU por ano?',hint:'Some todos os imóveis. Deixe 0 se não tiver.',when:isPF,money:true,chips:[0,1500,4000,10000]},
+ {id:'itbi',blk:'Você',q:'Você comprou algum imóvel nos últimos 5 anos?',when:isPF,opts:[['sim','Sim'],['nao','Não']]},
+ {id:'itbival',blk:'Você',q:'Por quanto você comprou (valor da escritura)?',when:a=>isPF(a)&&a.itbi==='sim',money:true,chips:[400000,800000,1500000,3000000],extra:{id:'itbipago',label:'Quanto pagou de ITBI? (R$, se souber)',min:0}},
+ {id:'sit',blk:'Você',q:'Alguma dessas situações acontece com você ou sua família?',hint:'Marque todas. Cada uma pode reduzir imposto ou devolver dinheiro.',when:isPF,multi:true,opts:[
+   ['pcd','Alguém tem deficiência ou autismo'],['doenca','Aposentado ou pensionista com doença grave','câncer, cardiopatia, Parkinson e outras'],['doisempregos','Tenho dois empregos com carteira'],
+   ['idoso','Tenho mais de 60 anos'],['carroantigo','Tenho carro fabricado até 2005'],['hibrido','Tenho ou vou comprar carro híbrido ou elétrico'],['vendeu','Vou vender um imóvel com lucro'],['acoes','Invisto em ações'],['doacao','Penso em doar imóveis ou bens aos filhos','sucessão em vida'],['trocacarro','Vou trocar de carro em 2027'],['vgblgrande','Vou aplicar mais de R$ 600 mil por ano em VGBL'],['nenhum','Nenhuma']]},
+ {id:'carval',blk:'Você',q:'Você (ou sua empresa) tem carros de valor alto?',hint:'Valor médio de cada carro pela tabela FIPE. Deixe 0 se não tiver.',money:true,chips:[0,150000,400000,1000000],extra:{id:'ncar',label:'Quantos carros?',min:0}},
+ {id:'caruso',blk:'Você',q:'Quem usa esses carros no dia a dia?',when:a=>(a.ncar||0)>0&&(a.carval||0)>0,opts:[['familia','Eu e minha família','uso pessoal'],['trabalho','A empresa, só a trabalho','com controle de uso'],['misto','Os dois','trabalho e vida pessoal']]},
+ {id:'lazer',blk:'Você',q:'Você tem algum destes bens?',hint:'Marque todos.',when:isPF,multi:true,opts:[['praia','Casa de praia ou de campo'],['barco','Barco ou lancha'],['aviao','Avião ou helicóptero'],['nenhum','Nenhum']]},
+ {id:'lazval',blk:'Você',q:'Qual o valor somado desses bens?',when:a=>isPF(a)&&(a.lazer||[]).some(x=>x!=='nenhum'),money:true,chips:[800000,2000000,5000000,10000000]},
+ {id:'lazuso',blk:'Você',q:'Quantos dias por ano sua família usa esses bens?',when:a=>isPF(a)&&(a.lazer||[]).some(x=>x!=='nenhum'),opts:[['pouco','Até 30 dias'],['medio','De 30 a 90 dias'],['muito','Mais de 90 dias']]},
+ {id:'lazalug',blk:'Você',q:'Eles podem ser alugados quando vocês não usam?',hint:'Airbnb, temporada, charter.',when:a=>isPF(a)&&(a.lazer||[]).some(x=>x!=='nenhum'),opts:[['sim','Sim, já alugo'],['poderia','Poderia alugar'],['nao','Não quero alugar']]},
+ {id:'gcarro',blk:'Você',q:'Quanto você gasta por mês com gasolina, manutenção, pedágio e viagens ligadas ao trabalho?',when:isPF,money:true,chips:[0,1500,4000,10000]},
+ {id:'div',blk:'Você',q:'Quanto você recebe de lucros (dividendos) por mês?',when:a=>isPF(a)&&has(a,'dividendos'),money:true,chips:[20000,50000,80000,150000],extra:{id:'nemp',label:'De quantas empresas?',min:1}},
+ {id:'alug',blk:'Você',q:'Quanto você recebe de aluguel por mês?',when:a=>isPF(a)&&has(a,'alugueis'),money:true,chips:[3000,10000,20000,40000],extra:{id:'nimo',label:'Quantos imóveis alugados?',min:0}},
+ /* ---------- EMPRESA ---------- */
+ {id:'nat',blk:'Empresa',q:'Qual o tipo da sua empresa?',hint:'Está no CNPJ ou no contrato social.',when:isPJ,opts:[['mei','MEI'],['ei','Empresário individual (EI)'],['slu','Sociedade limitada unipessoal (SLU)'],['ltda','Limitada (LTDA)','dois ou mais sócios'],['sa','Sociedade anônima (S.A.)'],['naosei','Não sei']]},
+ {id:'reg',blk:'Empresa',q:'Qual o regime de impostos?',hint:'Está na guia que você paga ou com o contador.',when:a=>isPJ(a)&&a.nat!=='mei',opts:[['simples','Simples Nacional','paga uma guia DAS'],['presumido','Lucro Presumido'],['real','Lucro Real'],['naosei','Não sei']]},
+ {id:'ativ',blk:'Empresa',q:'O que sua empresa faz?',hint:'Se souber, digite o CNAE principal: nós identificamos a atividade.',when:isPJ,cnae:true,opts:[
+   ['servico_b2b','Serviço para empresas','consultoria, TI, marketing'],['servico_b2c','Serviço para pessoas','salão, academia, curso'],
+   ['liberal','Profissão regulamentada','advocacia, contabilidade, engenharia'],['saude_edu','Saúde ou educação','clínica, consultório, escola'],
+   ['comercio','Comércio','loja, revenda, distribuidora'],['industria','Indústria','fabrica produtos']]},
+ {id:'mono',blk:'Empresa',q:'Você vende algum destes produtos?',hint:'Bebidas, perfumaria, cosméticos, medicamentos, autopeças, pneus, combustíveis.',when:a=>isPJ(a)&&a.ativ==='comercio',opts:[['sim','Sim'],['nao','Não'],['naosei','Não sei']]},
+ {id:'fat',blk:'Empresa',q:'Quanto a empresa fatura por mês?',when:isPJ,money:true,chips:[6000,50000,150000,500000]},
+ {id:'folha',blk:'Empresa',q:'Quanto a empresa paga por mês em salários e pró-labore?',hint:'Some tudo, incluindo o pró-labore dos sócios.',when:a=>isPJ(a)&&a.nat!=='mei',money:true,chips:[0,10000,30000,100000],extra:{id:'prolab',label:'Desse total, quanto é pró-labore dos sócios? (R$)',min:0}},
+ {id:'cli',blk:'Empresa',q:'Quem compra de você?',when:isPJ,opts:[['empresas','Principalmente empresas'],['misto','Metade e metade'],['pessoas','Principalmente pessoas']]},
+ {id:'comp',blk:'Empresa',q:'Quanto a empresa gasta com compras, aluguel e serviços de terceiros?',hint:'Sem contar salários.',when:a=>isPJ(a)&&a.nat!=='mei',opts:[['pouco','Pouco','menos de 10% do faturamento'],['medio','Médio','10% a 30%'],['muito','Muito','mais de 30%']]},
+ {id:'marg',blk:'Empresa',q:'Quanto sobra de lucro?',when:a=>isPJ(a)&&a.nat!=='mei',opts:[['baixa','Pouco ou prejuízo','até 10%'],['media','Médio','10% a 25%'],['alta','Bastante','mais de 25%']]},
+ {id:'bens',blk:'Empresa',q:'Alguma dessas situações acontece?',hint:'Marque todas que se aplicam.',when:a=>isPJ(a)&&a.nat!=='mei',multi:true,opts:[
+   ['socio_imovel','A empresa usa um imóvel meu sem pagar aluguel'],['pj_imovel','O imóvel da empresa está em nome dela'],['usogratis','Sócio ou parente usa carro, imóvel ou bem da empresa sem pagar ou pagando pouco'],['condominio','Administro um condomínio comercial','shopping, prédio de escritórios, galeria'],['nenhum','Nenhuma']]},
+ {id:'condrec',blk:'Empresa',q:'No condomínio, quanto da receita vem das taxas condominiais?',hint:'O resto vem de estacionamento, publicidade, antenas, eventos ou aluguel de áreas comuns.',when:a=>isPJ(a)&&(a.bens||[]).includes('condominio'),opts:[['mais80','Mais de 80%'],['menos80','Menos de 80%'],['naosei','Não sei']]},
+ {id:'prod',blk:'Empresa',q:'A empresa vende algum destes produtos?',hint:'Marque todos.',when:a=>isPJ(a)&&a.nat!=='mei'&&['comercio','industria','saude_edu'].includes(a.ativ),multi:true,opts:[['seletivo','Bebidas alcoólicas ou açucaradas, cigarros, carros, barcos, minérios ou apostas','sujeitos ao Imposto Seletivo em 2027'],['zero','Produtos com PIS/Cofins zero ou isento','alimentos da cesta básica, hortifrúti, insumos agrícolas, medicamentos, livros'],['nenhum','Nenhum']]},
+ {id:'divida',blk:'Pendências',q:'Por último: existe algum imposto atrasado ou pendente?',hint:'Marque todos.',multi:true,opts:[['pgfn','Federal, já em dívida ativa','cobrada pela PGFN'],['rfb','Federal, ainda na Receita','não inscrita'],['estadual','Estadual','IPVA, ICMS, ITCMD'],['municipal','Municipal','IPTU, ISS'],['omisso','Imposto que não declarei','e ainda não foi cobrado'],['nenhum','Nenhum, estou em dia']]},
+ {id:'divval',blk:'Pendências',q:'Qual o valor aproximado, somando tudo?',when:a=>(a.divida||[]).some(x=>x!=='nenhum'),money:true,chips:[20000,100000,500000,2000000]},
+ {id:'divcap',blk:'Pendências',q:'Como está o caixa para pagar?',when:a=>(a.divida||[]).some(x=>x!=='nenhum'),opts:[['avista','Consigo pagar à vista'],['parcelado','Só parcelado'],['apertado','Está muito apertado']]},
+ {id:'extra',blk:'Final',q:'Quer contar mais alguma coisa?',hint:'Planos para o próximo ano, dúvidas, situações que as perguntas não cobriram. A análise com IA usa esse texto.',free:true},
+];
+let step=-1;
+const visible=()=>Q.filter(q=>!q.when||q.when(A));
+
+function setProg(i,n,blk){document.getElementById('barfill').style.width=(n?Math.round(i/n*100):0)+'%';document.getElementById('progtxt').textContent=n?(i<n?`${blk} · ${i+1} de ${n}`:'Plano pronto'):''}
+
+function intro(){
+  setProg(0,0);
+  app.innerHTML=`<div class="card"><h1 class="q">Pague menos imposto onde todo mundo acha que não dá.</h1>
+  <p class="hint">IPTU, IPVA, combustível, imposto de renda e os impostos da sua empresa: descubra quanto você pode deixar de pagar ou receber de volta, dentro da lei. No fim, o passo a passo e a mensagem pronta para o seu contador.</p>
+  <div class="nav"><button class="btn" id="ex">Ver um plano de exemplo</button><button class="btn primary" id="go">Começar</button></div></div>`;
+  document.getElementById('go').onclick=()=>{A=EMPTY();step=0;render()};
+  document.getElementById('ex').onclick=()=>plan(true);
+}
+
+function render(){
+  const V=visible();if(step>=V.length)return plan(false);
+  const q=V[step];setProg(step,V.length,q.blk);
+  let body='';
+  if(q.cnae)body+=`<div class="inrow"><label for="cnae">CNAE principal (opcional)</label><input class="txt" id="cnae" placeholder="ex.: 7020-4/00" value="${A.cnae||''}"></div>`;
+  if(q.opts){body+=`<div class="opts">${q.opts.map(([v,l,s])=>{const on=q.multi?(A[q.id]||[]).includes(v):A[q.id]===v;return `<button class="opt" data-v="${v}" aria-pressed="${on}"><b>${l}</b>${s?`<small>${s}</small>`:''}</button>`}).join('')}</div>`}
+  if(q.money){body+=`<div class="inrow"><div class="money"><span>R$</span><input id="mv" type="number" inputmode="numeric" min="0" step="500" value="${A[q.id]??''}" placeholder="0" aria-label="${q.q}"></div>
+    <div class="chips">${q.chips.map(c=>`<button class="chip" data-c="${c}">${c?brl(c):'Nada'}</button>`).join('')}<button class="chip" data-c="ns">Não sei</button></div></div>
+    ${q.extra?`<div class="inrow"><label for="ex2">${q.extra.label}</label><div class="money"><input id="ex2" type="number" min="${q.extra.min}" value="${A[q.extra.id]??q.extra.min}"></div></div>`:''}`}
+  body+=`<div class="inrow"><label for="livre">${q.free?'Escreva com suas palavras':'Outra resposta ou detalhe (opcional)'}</label><textarea id="livre" class="txt" rows="${q.free?5:2}" placeholder="${q.free?'Ex.: vou vender um imóvel em 2027 e quero abrir uma segunda empresa':'Escreva se nenhuma opção serve ou se quiser explicar melhor'}"></textarea></div>`;
+  app.innerHTML=`<div class="card"><span class="blk">${q.blk==='Você'?'Sua pessoa física':q.blk==='Empresa'?'Sua empresa':q.blk==='Pendências'?'Pendências':q.blk==='Final'?'Para terminar':'Começo'}</span><h1 class="q">${q.q}</h1>${q.hint?`<p class="hint">${q.hint}</p>`:''}${body}
+   <div class="nav"><button class="btn" id="back">Voltar</button><button class="btn primary" id="next">${step===V.length-1?'Ver meu plano':'Continuar'}</button></div></div>`;
+  const next=document.getElementById('next');
+  const hasN=()=>!!(((A.notas||{})[q.id])||'').trim();
+  const ok=()=>{next.disabled=(q.opts&&!q.multi?!A[q.id]:(q.multi?!(A[q.id]||[]).length:false))&&!hasN()};
+  const lv=document.getElementById('livre');lv.value=(A.notas||{})[q.id]||'';lv.oninput=()=>{A.notas=A.notas||{};A.notas[q.id]=lv.value;ok()};
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v;
+    if(q.multi){let s=A[q.id]||[];s=v==='nenhum'?['nenhum']:(s.includes(v)?s.filter(x=>x!==v):[...s.filter(x=>x!=='nenhum'),v]);A[q.id]=s;
+      app.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',s.includes(x.dataset.v)));ok()}
+    else{A[q.id]=v;step++;render()}
+  });
+  const cn=document.getElementById('cnae');
+  if(cn)cn.oninput=()=>{A.cnae=cn.value;const d=cn.value.replace(/\D/g,'');const hit=CNAE.find(([re])=>re.test(d));
+    if(d.length>=4&&hit){A.ativ=hit[1];app.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===hit[1]));ok()}};
+  const mv=document.getElementById('mv');
+  if(mv){mv.oninput=()=>{A[q.id]=parseFloat(mv.value)||0;A[q.id+'_ns']=false};if(A[q.id]==null)A[q.id]=0;
+    app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(c.dataset.c==='ns'){A[q.id+'_ns']=true;A[q.id]=0;step++;render();return}mv.value=c.dataset.c;A[q.id]=+c.dataset.c;A[q.id+'_ns']=false});}
+  const e2=document.getElementById('ex2');if(e2)e2.oninput=()=>{A[q.extra.id]=parseFloat(e2.value)||0};
+  document.getElementById('back').onclick=()=>{if(step===0)intro();else{step--;render()}};
+  next.onclick=()=>{step++;render()};ok();
+}
+
+/* ======================= MOTOR ======================= */
+function build(a){
+  const pf=[], pj=[], dv=[], dd=[];let economia=0, protegido=0, recuperar=0;
+  const add=(arr,x)=>arr.push(x);
+  const ufRate=P.ipva[a.uf]??.03, ufNome=(UF.find(u=>u[0]===a.uf)||['','seu estado'])[1];
+
+  /* ---------- PESSOA FÍSICA ---------- */
+  if(isPF(a)){
+    const rm=a.rendamensal||0, dep=+(a.dep||0), trib=rm*12;
+    const marg=rm>7350?.275:(rm>5000?.15:0);
+    // declaração completa x simplificada
+    const dedEdu=Math.min(a.educ||0,P.edu*(dep+1)), dedDep=dep*P.dep, dedSaude=a.saude||0;
+    const ded=dedSaude+dedEdu+dedDep, simp=Math.min(trib*.2,P.simpTeto);
+    if(trib>0&&marg>0&&a.decl!=='nao'){
+      if(ded>simp){const g=(ded-simp)*marg;if(a.decl!=='completa')economia+=g;
+        add(pf,{t:a.decl==='completa'?'Continue no modelo completo da declaração':'Mude sua declaração para o modelo completo',prazo:'Declaração de 2027',quem:'Você ou contador',tipo:a.decl==='completa'?'ok':'',valor:g,valorLab:a.decl==='completa'?'já economiza/ano':'economia/ano',
+          steps:[`Suas deduções somam ${brl(ded)}: saúde ${brl(dedSaude)}, educação ${brl(dedEdu)}, dependentes ${brl(dedDep)}.`,`O modelo simplificado daria só ${brl(simp)} de desconto.`,'Guarde todos os recibos e informes em uma pasta durante o ano.'],
+          msg:`Olá! Minhas deduções (saúde ${brl(dedSaude)}, educação ${brl(dedEdu)}, ${dep} dependente(s)) passam do desconto simplificado. Pode fazer minha declaração de 2027 no modelo completo?`,
+          why:'No modelo completo você abate gastos reais com saúde (sem limite), educação (até R$ 3.561,50 por pessoa) e R$ 2.275,08 por dependente. O simplificado dá 20% da renda, limitado a R$ 16.754,34.'});
+      } else add(pf,{t:'Use o modelo simplificado da declaração',prazo:'Declaração de 2027',quem:'Você ou contador',tipo:'ok',
+          steps:[`O desconto padrão (${brl(simp)}) é maior que suas deduções (${brl(ded)}).`],msg:'Olá! Pelas minhas contas o modelo simplificado é melhor para mim em 2027. Pode confirmar?',
+          why:'O programa da Receita compara os dois modelos; confira antes de enviar.'});
+    }
+    // saúde: recibo
+    if((a.saude||0)>0)add(pf,{t:'Peça recibo com CPF de quem pagou e de quem foi atendido em toda consulta',prazo:'A cada pagamento',quem:'Você',tipo:'',
+      steps:['Profissionais de saúde pessoa física emitem recibo pelo Receita Saúde.','Plano de saúde: guarde o informe anual com a divisão por dependente.','Reembolsos do plano devem ser descontados do valor.'],
+      msg:'Olá! Pode emitir o recibo pelo Receita Saúde com meu CPF e o do paciente, por favor?',
+      why:'Despesa médica sem documento é a principal causa de malha fina.'});
+    // PGBL
+    if(marg>=.275&&(has(a,'salario')||has(a,'prolabore'))&&a.pgbl!=='pgbl'){const ap=trib*.12, g=ap*.275;economia+=g;
+      add(pf,{t:`Aporte até ${brl(ap)} em PGBL antes de 31/12`,prazo:'Até 31/12/2026',quem:'Você',tipo:'urg',valor:g,valorLab:'imposto adiado/ano',
+        steps:[`O limite é 12% da sua renda tributável (${brl(trib)}).`,'Só vale no modelo completo e para quem contribui ao INSS.','Escolha a tabela regressiva: após 10 anos, o resgate paga 10%.'],
+        msg:`Olá! Quero aportar até ${brl(ap)} em PGBL ainda em 2026 para deduzir no IR. Pode me mostrar opções com tabela regressiva e baixa taxa?`,
+        why:'O valor aplicado em PGBL sai da base do IR deste ano. É imposto adiado, que pode cair para 10% no resgate de longo prazo.'});}
+    // doações
+    if(marg>=.275&&trib>120000)add(pf,{t:'Direcione até 6% do seu IR para projetos sociais, sem custo extra',prazo:'Até 31/12/2026',quem:'Você',tipo:'ok',
+      steps:['Doe a fundos da criança e do idoso ou a projetos culturais e esportivos aprovados.','Parte (até 3%) pode ser feita na própria declaração de 2027.'],
+      msg:'Olá! Quero destinar parte do meu IR a fundos da criança e do idoso. Qual o valor máximo no meu caso?',
+      why:'O valor doado volta integralmente na declaração, dentro do limite. Você escolhe para onde vai parte do imposto.'});
+    // carro / gasolina / viagens
+    if((a.gcarro||0)>0){
+      const gA=a.gcarro*12, temReal=isPJ(a)&&a.reg==='real';
+      add(pf,{t:temReal?'Lance os gastos de carro e viagens de trabalho na empresa, não na pessoa física':'Carro, gasolina e viagens não reduzem seu imposto como pessoa física',
+        prazo:temReal?'A partir do próximo mês':'Para saber',quem:temReal?'Você + contador':'Você',tipo:temReal?'':'ok',valor:temReal?gA*.34:0,valorLab:'menos imposto/ano',
+        steps:temReal?[`Peça nota fiscal em nome do CNPJ (${brl(gA)} por ano).`,'Mantenha controle de uso: data, destino e motivo.','Só gasto de trabalho; uso pessoal não pode ir para a empresa.']
+          :['Na declaração da pessoa física essas despesas não são dedutíveis (exceto representante comercial autônomo).',isPJ(a)?'Na sua empresa elas só reduzem IR no Lucro Real; no Simples e no Presumido o imposto é calculado sobre o faturamento.':'Elas só reduzem imposto se forem de uma empresa no Lucro Real, usadas a trabalho.'],
+        msg:temReal?'Olá! Quero lançar na empresa os gastos de carro e viagens de trabalho, com nota em nome do CNPJ e controle de uso. Como você quer que eu envie?':'Olá! Meus gastos com carro e viagens de trabalho poderiam reduzir algum imposto no meu caso?',
+        why:'Despesa com veículo e locomoção não entra na declaração da pessoa física. Na empresa do Lucro Real, gasto necessário à atividade reduz IRPJ e CSLL (34%).'});
+      if(temReal)economia+=gA*.34;
+    }
+    // aluguéis
+    const alugA=(a.alug||0)*12, nimo=a.nimo||0;
+    if(alugA>60000){
+      const pfTax=alugA*.275, hTax=alugA*.1453+15000, g=pfTax-hTax;
+      add(pf,{t:g>0?`Avalie uma holding para seus aluguéis: até ${brl(g)} a menos por ano`:'Mantenha os aluguéis na pessoa física por enquanto',
+        prazo:'Até 31/12/2026',quem:'Contador + advogado',tipo:g>0?'':'ok',valor:Math.max(0,g),valorLab:'economia estimada/ano',
+        steps:[`Na pessoa física: até 27,5% no carnê-leão, cerca de ${brl(pfTax)} por ano.`,`Numa holding no Lucro Presumido: cerca de 14,5% mais custos, ${brl(hTax)}.`,'Inclua no cálculo ITBI da transferência e o custo de distribuir o lucro da holding.'],
+        msg:`Olá! Recebo cerca de ${brl(alugA)} por ano de aluguel de ${nimo} imóveis. Pode comparar manter na pessoa física com uma holding imobiliária, incluindo ITBI, IR, IBS/CBS a partir de 2027 e distribuição de lucros?`,
+        why:'Aluguel na pessoa física paga até 27,5%. Numa empresa do Presumido a carga gira em 14,5%, mas há custos de abertura, contabilidade e transferência.'});
+      if(g>0)economia+=g;
+    }
+    if((a.sit||[]).includes('doacao'))add(pf,{t:'Faça a doação aos filhos sem contrapartida para não pagar IBS/CBS além do ITCMD',prazo:'Antes de assinar',quem:'Advogado + contador',tipo:'',
+      steps:['Doação pura (sem nada em troca) fica fora do IBS/CBS e paga só ITCMD (LC 214/2025, art. 6º, VIII).','Se o filho assumir dívida, pagar algo a você ou cumprir outro encargo, a parte correspondente pode pagar IBS/CBS além do ITCMD (art. 4º, §2º, V).','O ITCMD passou a ser progressivo em todos os estados, até 8%: compare doar agora, em etapas, ou via holding.','Doação com reserva de usufruto: confirme com o advogado se o fisco do seu estado a trata como contrapartida.','Bem que está na empresa e gerou crédito: a doação é tributada pelo valor de mercado ou exige estornar os créditos.'],
+      msg:'Olá! Quero doar bens aos meus filhos em vida. Podemos estruturar como doação sem contrapartida (para ficar fora do IBS/CBS), comparar com holding e simular o ITCMD progressivo?',
+      why:'A reforma separou a doação gratuita (só ITCMD) da doação com encargo (ITCMD + IBS/CBS sobre a parte onerosa). Há tese de bitributação, mas o caminho seguro é a doação pura.'});
+    if(nimo>3&&alugA>240000)add(pf,{t:'Seus aluguéis passam a pagar IBS/CBS em 2027: decida a estrutura agora',prazo:'Até 31/12/2026',quem:'Contador + advogado',tipo:'urg',
+      steps:['Mais de 3 imóveis e mais de R$ 240 mil de aluguel por ano tornam a pessoa física contribuinte.','A locação tem redução de 70% e desconto de R$ 600 por mês por imóvel residencial.'],
+      msg:'Olá! Passo dos limites de aluguel da reforma (3 imóveis e R$ 240 mil/ano). Como fica minha tributação em 2027 e vale montar holding?',why:'Capítulo de imóveis da LC 214/2025.'});
+    // dividendos
+    const div=a.div||0, nemp=Math.max(1,a.nemp||1);
+    const renda=trib+div*12+alugA, rate=renda<=6e5?0:(renda>=1.2e6?.10:renda/6e4/100-.10);
+    if(div/nemp>50000){const ret=div*.1*12;protegido+=ret;
+      add(pf,{t:'Reorganize a distribuição de lucros para fugir da retenção de 10%',prazo:'Antes da próxima distribuição',quem:'Contador + advogado',tipo:'urg',valor:ret,valorLab:'retidos/ano',
+        steps:['Receba os lucros por uma holding: pagamento entre empresas não sofre retenção.','Ajuste o calendário: até R$ 50 mil por mês por empresa não retém.','Se a retenção passar do imposto devido, avalie ação judicial.'],
+        msg:`Olá! Recebo cerca de ${brl(div)} por mês de lucros e sofro retenção de 10% (Lei 15.270/2025), cerca de ${brl(ret)} por ano. Quero avaliar holding, calendário de distribuição e medida judicial. Podemos conversar?`,
+        why:`Sua renda total estimada é ${brl(renda)}; o imposto mínimo anual seria cerca de ${brl(renda*rate)} antes de abater o IR já pago.`});
+    } else if(renda>6e5)add(pf,{t:'Separe dinheiro para o imposto mínimo de renda alta',prazo:'Até abril/2027',quem:'Você',tipo:'',valor:renda*rate,valorLab:'estimado',
+      steps:[`Reserve cerca de ${brl(renda*rate/12)} por mês.`,'Junte os informes de rendimentos de todas as fontes.'],
+      msg:'Olá! Minha renda anual passa de R$ 600 mil. Pode projetar o IRPF mínimo da declaração de 2027?',why:'Quem recebe mais de R$ 600 mil por ano paga um mínimo de IR, inclusive sobre dividendos.'});
+    if(rm>0&&rm<=7350&&has(a,'salario'))add(pf,{t:rm<=5000?'Seu salário fica isento de IR desde 2026':'Seu IR sobre o salário diminuiu em 2026',prazo:'Para saber',quem:'Você',tipo:'ok',
+      steps:['Confira no holerite se a retenção já foi reduzida.','Se não, avise o RH.'],msg:'Olá, RH! Pela Lei 15.270/2025 minha retenção de IR deveria ter diminuído. Podem conferir?',
+      why:'A Lei 15.270/2025 zerou o IR de quem ganha até R$ 5 mil e reduziu até R$ 7.350 por mês.'});
+  }
+
+  /* ---------- CARROS (PF e/ou PJ): verde / cinza / vermelho ---------- */
+  const ncar=a.ncar||0, cv=a.carval||0;
+  const autuacao=v=>v*1.75*1.15; // imposto + multa de ofício 75% + juros Selic aproximados (sem fraude; com fraude a multa é 150%)
+  if(ncar>0&&cv>0){
+    const frota=ncar*cv, ipvaHoje=frota*ufRate, ipvaLoc=frota*.01, econIPVA=ipvaHoje-ipvaLoc, alugRef=frota*.01*12, alugPiso=frota*.006*12, fixo=24000;
+    const target=isPJ(a)?pj:pf;
+    const substancia=['Locadora de verdade: CNAE 7711-0/00, objeto social de locação e reconhecimento anual pela Fazenda do estado (em SC, Lei 7.543/88, art. 5º, IV: 1%).',
+      'Sede real no estado: endereço, contrato de aluguel ou coworking com uso efetivo, contador local. Em SP não pode haver estabelecimento da locadora.',
+      'Contrato de locação escrito, com prazo longo (24 a 36 meses), locatário arcando com seguro, manutenção e combustível: isso sustenta um aluguel no piso da faixa de mercado.',
+      'Aluguel pago todo mês por transferência, com nota fiscal e imposto recolhido pela locadora.',
+      'Aluguel a preço de mercado entre partes relacionadas: a partir de 2027, valor abaixo do mercado pode ser tributado por IBS/CBS pelo valor de mercado (LC 214/2025, art. 12, §4º, IV).',
+      'Se possível, anuncie a frota para terceiros nos períodos sem uso: reforça que é atividade econômica.'];
+    if(econIPVA<=0){add(target,{t:'Seu estado já cobra IPVA baixo: não vale mudar a estrutura dos carros',prazo:'Para saber',quem:'Você',tipo:'ok',steps:[`IPVA atual em ${ufNome}: ${pct(ufRate)}.`],msg:'—',why:'A diferença para a alíquota de locadora não cobre os custos.'})}
+    else{
+      const empReal=isPJ(a)&&a.reg==='real';
+      const fracTrab=a.caruso==='trabalho'?1:(a.caruso==='misto'?.5:0);
+      // ganho com aluguel no piso da faixa
+      const impLoc=alugPiso*(.113+.32*.34);
+      const dedOper=empReal?alugPiso*fracTrab*.34:0;
+      const g=econIPVA-impLoc-fixo+dedOper;
+      const riscoV=autuacao(econIPVA)+(fracTrab<1&&empReal?autuacao(alugPiso*(1-fracTrab)*.34):0);
+      if(g>0){economia+=g;
+        add(target,{t:`Locadora própria para seus ${ncar} carros: ${brl(g)} a menos por ano`,prazo:'Antes do IPVA 2027',quem:'Contador + advogado',tipo:fracTrab===1?'':'cinza',valor:g,valorLab:'economia líquida/ano',
+          steps:[`IPVA cai de ${brl(ipvaHoje)} (${pct(ufRate)} em ${ufNome}) para ${brl(ipvaLoc)} (1%): ${brl(econIPVA)} a menos.`,
+            `Aluguel no piso da faixa de mercado (0,6% do valor ao mês, ${brl(alugPiso)}/ano), justificado por contrato longo e custos por conta do locatário. Impostos da locadora: ${brl(impLoc)}.`,
+            empReal&&fracTrab>0?`Sua empresa no Lucro Real deduz a parte de uso a trabalho do aluguel: ${brl(dedOper)} a menos de IRPJ/CSLL.`:`Custo fixo da estrutura: cerca de ${brl(fixo)} por ano.`,
+            ...substancia],
+          msg:`Olá! Quero estruturar uma locadora própria (CNAE 7711) com sede real em estado com IPVA de 1% para locadoras, para ${ncar} veículos de cerca de ${brl(cv)}. O aluguel ficaria no piso da faixa de mercado, com contrato de 36 meses e custos por conta do locatário. Pode montar a estrutura e simular IPVA, IR/CSLL, CBS/IBS e custos?`,
+          risco:fracTrab===1?null:{exp:riscoV,itens:['Pontos que o fisco questiona: sede sem atividade real, aluguel abaixo do piso, uso só pela família.','Base: art. 116, parágrafo único, do CTN (desconsideração) e STF Tema 708 (carro vinculado ao estabelecimento real).','A favor: STF, ADI 4376 (ago/2026), impede SP de cobrar de novo IPVA pago regularmente em outro estado.','Se houver autuação por planejamento com substância, discute-se o mérito e cabe transação; a multa de 150% vale só para fraude comprovada.']},
+          why:'A economia vem da alíquota de locadora. O aluguel no piso, e não no meio da faixa, é o que torna a conta positiva; contrato longo e custos pelo locatário justificam esse piso.'});
+      } else {
+        add(target,{t:`Locadora própria não compensa para ${ncar} carro${ncar>1?'s':''} de ${brl(cv)}: custaria ${brl(-g)} a mais por ano`,prazo:'Decisão',quem:'Você',tipo:'nao',valor:-g,valorLab:'custo extra/ano',
+          steps:[`Mesmo com aluguel no piso da faixa (${brl(alugPiso)}/ano), impostos da locadora (${brl(impLoc)}) e custo fixo (${brl(fixo)}) passam a economia de IPVA (${brl(econIPVA)}).`,'Começa a compensar com frota maior ou carros mais caros: refaça com outros valores.'],
+          msg:'—',why:'O custo fixo da estrutura só se dilui a partir de certo tamanho de frota.'});
+      }
+      // frota PJ como ativo
+      if(isPJ(a)&&empReal&&a.caruso!=='trabalho'){
+        const dep=frota*.2*.34*Math.max(fracTrab,.5), riscoF=autuacao(frota*.01*12*(1-Math.max(fracTrab,.5))*.275);
+        economia+=dep;
+        add(pj,{t:'Alternativa à locadora: compre os próximos carros pela empresa, como frota',prazo:'Na próxima troca',quem:'Contador',tipo:'cinza',valor:dep,valorLab:'menos IRPJ/CSLL/ano',
+          steps:['No Lucro Real a empresa deprecia o carro em 5 anos (20% ao ano) e deduz seguro, manutenção e combustível.','Defina uma política de uso de veículos assinada pelos sócios, com diário de bordo ou rastreador.','Financiamento ou consórcio em nome da empresa preserva o caixa pessoal.'],
+          msg:'Olá! Quero que os próximos veículos sejam comprados pela empresa como frota, com política de uso e controle. Pode simular depreciação e despesas dedutíveis no Lucro Real?',
+          risco:{exp:riscoF,itens:['O fisco trata o uso pessoal do sócio como remuneração indireta: soma ao salário e cobra IR (e, sem controle, glosa as despesas).','Base: Lei 9.249/95, art. 13, III, e regras de salário indireto do RIR/2018.','A política de uso e o diário de bordo são a sua defesa.']},
+          why:'Bem da atividade gera despesa dedutível; o controle de uso separa o que é da empresa do que é pessoal.'});
+      } else if(isPJ(a)&&!empReal&&a.caruso!=='familia')add(pj,{t:'No seu regime, carro na empresa não reduz imposto de renda',prazo:'Para saber',quem:'Você',tipo:'ok',
+        steps:['No Simples e no Presumido o IR é calculado sobre o faturamento, não sobre despesas.','A vantagem de ter o carro na empresa fica no patrimônio e no financiamento, não no imposto.'],msg:'—',why:'Depreciação e despesas só reduzem imposto no Lucro Real.'});
+    }
+  }
+
+  /* ---------- DINHEIRO DE VOLTA E IMPOSTOS DO DIA A DIA ---------- */
+  if(isPF(a)){
+    const sit=a.sit||[], rm=a.rendamensal||0;
+    // ITBI pago a mais (STJ Tema 1.113)
+    if(a.itbi==='sim'){
+      const v=a.itbival||0, pago=a.itbipago||0, aliq=a.uf==='SP'?.03:.02, devido=v*aliq, dif=pago-devido;
+      if(v>0&&pago>0&&dif>devido*.05){recuperar+=dif;
+        add(dd,{t:`Peça de volta ${brl(dif)} de ITBI pago a mais`,prazo:'Até 5 anos da compra',quem:'Advogado',tipo:'urg',valor:dif,valorLab:'para receber de volta',
+          steps:[`Você comprou por ${brl(v)}; o ITBI devido seria cerca de ${brl(devido)} (${pct(aliq)} em ${ufNome}), mas pagou ${brl(pago)}.`,'O STJ decidiu (Tema 1.113) que a prefeitura não pode cobrar sobre um "valor de referência" maior que o preço da escritura.','Junte escritura, guia de ITBI e comprovante de pagamento.','Peça a restituição à prefeitura ou entre com ação: a diferença volta corrigida.'],
+          msg:`Olá! Comprei um imóvel por ${brl(v)} e paguei ${brl(pago)} de ITBI, calculado sobre o valor de referência da prefeitura. Pelo Tema 1.113 do STJ quero pedir a restituição da diferença. Pode cuidar disso?`,
+          why:'A base do ITBI é o valor da transação declarado; o valor venal de referência fixado pela prefeitura não pode ser usado (STJ, Tema 1.113).'});
+      } else if(!(v>0&&pago>0))add(dd,{t:'Confira se você pagou ITBI a mais na compra do imóvel',prazo:'Até 5 anos da compra',quem:'Você',tipo:'',
+          steps:['Compare o valor da escritura com a base usada na guia do ITBI.','Se a prefeitura usou um "valor de referência" maior, a diferença pode ser devolvida (STJ, Tema 1.113).'],
+          msg:'Olá! Pode conferir se o ITBI da minha compra foi calculado sobre o valor da escritura ou sobre o valor de referência da prefeitura?',why:'Muitas prefeituras, como São Paulo, cobravam ITBI sobre valor de referência acima do preço.'});
+    }
+    // IPTU
+    if((a.iptu||0)>0){const desc=a.iptu*.03;economia+=desc;
+      add(dd,{t:'Reduza o IPTU: confira o cadastro do imóvel e pague à vista',prazo:'Antes do vencimento do carnê 2027',quem:'Você',tipo:'',valor:desc,valorLab:'só com o desconto à vista',
+        steps:['Confira no carnê a área construída, o padrão e a idade do imóvel: erros de cadastro são comuns e aumentam o imposto.','Se houver erro, peça revisão ou impugne o lançamento dentro do prazo indicado no carnê.',sit.includes('idoso')||sit.includes('doenca')?'Aposentados, idosos e pessoas com doença grave têm isenção ou desconto em muitas cidades, com limite de renda e imóvel único: peça no site da prefeitura.':'Veja se sua cidade dá isenção para imóvel único de baixo valor, aposentados ou pessoas com deficiência.','Pagar à vista costuma dar desconto (em São Paulo, 3%).'],
+        msg:`Olá! Pago cerca de ${brl(a.iptu)} de IPTU por ano. Pode conferir o cadastro do imóvel na prefeitura (área, padrão, idade) e se tenho direito a alguma isenção?`,
+        why:'O IPTU é calculado sobre o cadastro da prefeitura; corrigir área, padrão ou idade reduz o imposto todos os anos.'});}
+    // IPVA
+    const ncar2=a.ncar||0, cv2=a.carval||0, ipvaAno=ncar2*cv2*(P.ipva[a.uf]??.03);
+    if(sit.includes('pcd')){const v=Math.min(cv2||70000,70000)*(P.ipva[a.uf]??.03);economia+=v;
+      add(dd,{t:'Peça isenção de IPVA e descontos na compra do carro para pessoa com deficiência',prazo:'Antes do próximo IPVA',quem:'Você',tipo:'urg',valor:v,valorLab:'de IPVA por ano',
+        steps:a.uf==='SP'?['Em SP: isenção total para carro de até R$ 70 mil; entre R$ 70 mil e R$ 120 mil paga só sobre o que passar de R$ 70 mil.','Vale para deficiência física, sensorial, intelectual, autismo e mental moderada a grave, com laudo do IMESC.','Na compra de carro novo há também isenção de IPI e IOF e redução de ICMS, com limites de valor.']:['Todos os estados têm isenção de IPVA para pessoa com deficiência, com regras e limites próprios.','Na compra de carro novo há isenção de IPI e IOF e redução de ICMS, com limites de valor.'],
+        msg:'Olá! Há uma pessoa com deficiência na minha família. Pode me ajudar a pedir a isenção de IPVA e verificar os descontos de IPI, IOF e ICMS na compra do próximo carro?',
+        why:'A isenção PCD vale mesmo quando o carro é dirigido por outra pessoa da família, conforme as regras de cada estado.'});}
+    if(sit.includes('carroantigo'))add(dd,{t:'Confirme que seu carro antigo está isento de IPVA',prazo:'Janeiro',quem:'Você',tipo:'ok',
+      steps:[a.uf==='SP'?'Em SP, carros fabricados até 2005 ficam isentos automaticamente.':'Vários estados isentam carros com 15 a 20 anos ou mais; confira a regra do seu.','Se mesmo assim chegar cobrança, peça a correção do cadastro no Detran.'],msg:'—',why:'A isenção por idade é automática na maioria dos estados, mas erros de cadastro acontecem.'});
+    if(sit.includes('hibrido'))add(dd,{t:'Planeje a compra do híbrido ou elétrico pelo IPVA do seu estado',prazo:'Antes da compra',quem:'Você',tipo:'',
+      steps:a.uf==='SP'?['Em SP, 2026 é o último ano de isenção total para híbridos plenos de até cerca de R$ 261 mil.','A partir de 2027 a alíquota sobe aos poucos: 1% em 2027 até 4% em 2030.']:['Vários estados isentam ou reduzem o IPVA de elétricos e híbridos; compare antes de comprar.'],
+      msg:'—',why:'O benefício muda de estado para estado e está sendo reduzido aos poucos.'});
+    if(sit.includes('trocacarro'))add(dd,{t:'Compare trocar de carro ainda em 2026 com esperar 2027',prazo:'Antes de 31/12/2026',quem:'Você',tipo:'',
+      steps:['Em 2027 começa o Imposto Seletivo sobre carros de passeio, com alíquota por emissão de CO₂, eficiência e potência; os valores ainda não foram fixados.','Peça à concessionária o preço com entrega e nota em 2026 e uma estimativa para 2027.','Carros mais eficientes tendem a ter alíquota menor; a regra para elétricos ainda está em debate.'],
+      msg:'—',why:'O IS entra no preço do carro novo e não gera crédito para ninguém na cadeia.'});
+    if(sit.includes('vgblgrande'))add(dd,{t:'Avalie concentrar o aporte grande de VGBL em 2027, sem IOF',prazo:'Antes do próximo aporte',quem:'Você + assessor',tipo:'',valor:Math.max(0,1e6-6e5)*.05,valorLab:'de IOF evitado num aporte de R$ 1 milhão',
+      steps:['Hoje aportes em VGBL acima de R$ 600 mil por ano pagam 5% de IOF.','O IOF sobre seguros acaba em 01/01/2027 (EC 132).','Confirme com a seguradora como o VGBL será tratado no IBS/CBS antes de decidir.','Seguro anual com parcelas em 2027: não antecipe o pagamento para 2026, porque o que for pago em 2026 ainda paga IOF.'],
+      msg:'Olá! Planejo aportar mais de R$ 600 mil em VGBL. Com o fim do IOF sobre seguros em 2027, faz sentido deixar o aporte para janeiro? Como fica o VGBL no IBS/CBS?',
+      why:'A reforma extinguiu o IOF/Seguros a partir de 2027; os seguros passam ao regime específico do IBS/CBS, pago pela seguradora.'});
+    if(ipvaAno>0){const d=ipvaAno*.03;economia+=d;
+      add(dd,{t:'Pague o IPVA à vista em janeiro',prazo:'Janeiro de 2027',quem:'Você',tipo:'ok',valor:d,valorLab:'de desconto',
+        steps:['Em SP o pagamento à vista em janeiro tem desconto de 3%.','Carro roubado ou com perda total: peça a devolução proporcional do IPVA do ano.'],msg:'—',
+        why:'Desconto garantido, sem nenhum risco.'});}
+    // combustível: reembolso de quilometragem
+    if((a.gcarro||0)>0&&(has(a,'salario')||has(a,'prolabore'))){const g=a.gcarro*12*.275;if(!(isPJ(a)&&a.reg==='real'))economia+=g;
+      add(dd,{t:has(a,'prolabore')?'Faça a empresa reembolsar seu combustível por quilômetro rodado':'Peça à empresa reembolso de quilometragem pelo seu carro',prazo:'A partir do próximo mês',quem:has(a,'prolabore')?'Você + contador':'Você',tipo:'cinza',valor:g,valorLab:'menos IR por ano',
+        steps:['Registre cada deslocamento de trabalho: data, origem, destino, motivo e km.','A empresa paga um valor por km (que cubra combustível, desgaste e seguro) contra o relatório e as notas.','Reembolso comprovado é indenização: não é salário, não paga IR nem INSS.',has(a,'prolabore')?'Para o sócio, troca parte do pró-labore ou da retirada por reembolso, sem imposto.':'Pode ser negociado no lugar de parte de um aumento.'],
+        msg:has(a,'prolabore')?'Olá! Uso meu carro próprio a trabalho. Quero que a empresa me reembolse por km rodado, com relatório mensal e notas, como verba indenizatória. Pode montar a política e o valor por km?':'Olá! Uso meu carro próprio no trabalho. A empresa poderia adotar reembolso de quilometragem com relatório mensal?',
+        risco:{exp:autuacao(a.gcarro*12*.275),itens:['A Receita tributa reembolsos pagos sem comprovação ou em valor fixo mensal: viram salário.','A defesa é o relatório de km por viagem e valor por km compatível com o custo real.']},
+        why:'Ressarcimento de despesa comprovada tem natureza indenizatória; pago sem controle, vira remuneração.'});}
+    // doença grave
+    if(sit.includes('doenca')){const anual=(rm||5000)*12*.18;recuperar+=anual*5;economia+=anual;
+      add(dd,{t:'Peça isenção de IR na aposentadoria por doença grave e receba 5 anos de volta',prazo:'Agora',quem:'Advogado ou contador',tipo:'urg',valor:anual*5,valorLab:'estimativa para receber de volta',
+        steps:['Aposentadoria, pensão e reforma de quem tem câncer, cardiopatia grave, Parkinson, esclerose múltipla e outras doenças da lista legal são isentas de IR.','Peça a isenção ao órgão que paga a aposentadoria, com laudo médico oficial.','Retifique as declarações dos últimos 5 anos para receber de volta o IR pago desde o diagnóstico.'],
+        msg:'Olá! Sou aposentado (ou pensionista) com doença grave. Quero pedir a isenção de IR (Lei 7.713/88, art. 6º, XIV) e a restituição dos últimos 5 anos. Pode me ajudar?',
+        why:'A isenção vale desde a data do diagnóstico, mesmo que a doença esteja controlada.'});}
+    if(sit.includes('doisempregos'))add(dd,{t:'Recupere o INSS descontado acima do teto',prazo:'Agora',quem:'Você + RH',tipo:'',
+      steps:['Quem tem dois ou mais empregos paga INSS em cada um, mas a contribuição tem teto.','Entregue a cada empresa o comprovante do desconto da outra, para que limitem o desconto daqui em diante.','Peça a restituição do que foi pago acima do teto nos últimos 5 anos.'],
+      msg:'Olá, RH! Tenho outro vínculo com carteira e já contribuo até o teto do INSS. Segue o comprovante: podem limitar o desconto aqui?',
+      why:'O desconto acima do teto não aumenta a aposentadoria e pode ser devolvido.'});
+    if(sit.includes('vendeu'))add(dd,{t:'Venda o imóvel sem pagar imposto sobre o lucro',prazo:'Antes de vender',quem:'Contador',tipo:'',
+      steps:['Isento se você usar o dinheiro para comprar outro imóvel residencial em até 180 dias.','Isento se for seu único imóvel, vendido por até R$ 440 mil, e você não tiver vendido outro em 5 anos.','Imóveis comprados até 1988 têm redução do imposto; reformas com nota aumentam o custo e diminuem o lucro.'],
+      msg:'Olá! Vou vender um imóvel com lucro. Pode simular o ganho de capital e as isenções (compra de outro em 180 dias, único imóvel, reformas)?',
+      why:'O imposto sobre o lucro na venda vai de 15% a 22,5%, e as isenções são pouco usadas.'});
+    if(sit.includes('acoes'))add(dd,{t:'Venda ações até R$ 20 mil por mês e compense prejuízos',prazo:'Todo mês',quem:'Você',tipo:'ok',
+      steps:['Vendas de ações no mercado à vista até R$ 20 mil no mês são isentas (não vale para day trade nem ETF).','Prejuízos podem ser abatidos de lucros futuros: registre na declaração.'],msg:'—',why:'Organizar o calendário de vendas zera o imposto de quem opera pouco.'});
+    if(sit.includes('idoso'))add(dd,{t:'Use as isenções para quem tem mais de 60 e 65 anos',prazo:'Declaração de 2027',quem:'Você',tipo:'ok',
+      steps:['A partir de 65 anos, aposentadoria tem uma parcela extra isenta de IR.','Muitas prefeituras dão isenção ou desconto de IPTU para idosos com imóvel único e renda limitada.','Idosos têm prioridade na restituição do IR.'],msg:'—',why:'Benefícios automáticos só para quem pede ou declara corretamente.'});
+  }
+
+  /* ---------- BENS DE LAZER EM HOLDING (casa de praia, barco, avião) ---------- */
+  const laz=(a.lazer||[]).filter(x=>x!=='nenhum'), lv=a.lazval||0;
+  if(isPF(a)&&laz.length&&lv>0){
+    const ocup={pouco:1,medio:.7,muito:.4}[a.lazuso]||.7, aluga=a.lazalug!=='nao';
+    const receita=aluga?lv*.06*ocup:0, custos=lv*.03;
+    const impPF=receita*.275, impH=receita*.1453, ganhoIR=impPF-impH;
+    const inventario=lv*.06, usoFam={pouco:20,medio:60,muito:120}[a.lazuso]||60, tarifaDia=lv*.06/365*1.5;
+    const riscoL=autuacao(usoFam*tarifaDia*.275);
+    const nl=laz.map(x=>({praia:'a casa de praia',barco:'o barco',aviao:'o avião'}[x])), nomes=nl.length>1?nl.slice(0,-1).join(', ')+' e '+nl.at(-1):nl[0];
+    const condL=['Holding patrimonial com objeto de locação e administração de bens próprios.',
+      laz.includes('praia')?'Casa: anúncio ativo no Airbnb ou imobiliária de temporada, calendário aberto, receitas na conta da holding.':null,
+      laz.includes('barco')?'Barco: inscrição para uso comercial na Marinha e contrato com operadora de charter.':null,
+      laz.includes('aviao')?'Avião: locação só por meio de empresa de táxi aéreo homologada pela ANAC; a holding arrenda a aeronave à operadora.':null,
+      `Uso da família registrado e pago à holding pela tarifa de baixa temporada (estimamos ${brl(tarifaDia)}/dia).`].filter(Boolean);
+    if(aluga&&ganhoIR>0)economia+=ganhoIR;
+    add(pf,{t:aluga?`Coloque ${nomes} numa holding que aluga quando você não usa`:`Holding para ${nomes}: vale pela sucessão, não pelo imposto`,
+      prazo:'1º semestre/2027',quem:'Contador + advogado',tipo:aluga?'cinza':'ok',valor:aluga?ganhoIR:inventario,valorLab:aluga?'menos imposto/ano':'de inventário evitado (uma vez)',
+      steps:[aluga?`Receita estimada de locação: ${brl(receita)} por ano (6% do valor, ajustado pelos dias de uso da família).`:'Sem locação, a holding não gera economia anual de imposto.',
+        aluga?`Imposto: pessoa física até 27,5% (${brl(impPF)}) × holding no Presumido cerca de 14,5% (${brl(impH)}).`:null,
+        `Sucessão: os bens passam aos herdeiros por quotas, sem inventário (custo típico de 5% a 8% do valor, cerca de ${brl(inventario)}). Doação de quotas com usufruto mantém o controle com você.`,
+        'Imóvel integralizado na holding tem imunidade de ITBI pelo valor do capital (STF, Temas 796 e 1.348); barco e avião não pagam ITBI.',
+        'A partir de 2027, aluguel por temporada (até 90 dias) segue as regras de hotelaria do IBS/CBS.',...condL].filter(Boolean),
+      msg:`Olá! Quero avaliar colocar ${nomes} (valor somado de cerca de ${brl(lv)}) numa holding patrimonial${aluga?', alugue por temporada quando a família não usa e cobre de nós a tarifa de baixa temporada nos dias de uso':''}, com doação de quotas aos herdeiros. Pode simular impostos, ITBI/ITCMD e custos?`,
+      risco:aluga?{exp:riscoL,itens:['O fisco questiona holding de lazer sem locação real ou com uso gratuito da família: trata o uso como distribuição disfarçada de lucros.','Seus argumentos: anúncio ativo, receitas de terceiros, uso da família pago e registrado.','IPVA de barco e avião: a EC 132/2023 permitiu aos estados cobrar; confira a lei do seu estado.']}:null,
+      why:aluga?'Receita de aluguel na holding paga cerca de metade do imposto da pessoa física, e a holding resolve a sucessão.':'Holding sem receita não reduz imposto, mas evita inventário e protege o patrimônio.'});
+  }
+
+  /* ---------- EMPRESA ---------- */
+  if(isPJ(a)){
+    const F=a.fat||0, F12=F*12, nat=a.nat;
+    const compP={pouco:.05,medio:.18,muito:.4}[a.comp]||.18, margP={baixa:.06,media:.17,alta:.32}[a.marg]||.17;
+    const serv=['servico_b2b','servico_b2c','liberal','saude_edu'].includes(a.ativ);
+    const red=a.ativ==='liberal'?.3:(a.ativ==='saude_edu'?.6:0), b2b=a.cli==='empresas'?.8:(a.cli==='misto'?.5:.2);
+    let reg=nat==='mei'?'mei':a.reg; if(reg==='naosei'||!reg)reg=F12<=P.simplesTeto?'simples':'presumido';
+    const folha=a.folha||0, prolab=a.prolab||0;
+
+    if(nat==='naosei'||a.reg==='naosei')add(pj,{t:'Confirme o tipo e o regime da sua empresa',prazo:'Esta semana',quem:'Contador',tipo:'urg',
+      steps:['Peça o cartão CNPJ e o regime de tributação.','Refaça o plano com as respostas.'],msg:'Olá! Pode me confirmar a natureza jurídica e o regime tributário da minha empresa, e a alíquota efetiva que pago hoje?',
+      why:`O plano supôs ${reg==='simples'?'Simples Nacional':'Lucro Presumido'} pelo faturamento informado.`});
+    // MEI
+    if(nat==='mei'){
+      if(F12>P.mei)add(pj,{t:'Saia do MEI: seu faturamento passou do limite',prazo:'Imediato',quem:'Contador',tipo:'urg',
+        steps:[`Limite anual do MEI: ${brl(P.mei)}. Seu faturamento: ${brl(F12)}.`,'Até 20% acima do limite, migra no ano seguinte e paga a diferença; acima disso, o desenquadramento é retroativo.','Transforme em ME no Simples Nacional.'],
+        msg:`Olá! Meu MEI faturou cerca de ${brl(F12)} no ano, acima do limite. Pode fazer o desenquadramento e a migração para ME no Simples, calculando o imposto sobre o excesso?`,why:'Faturar acima do limite do MEI gera cobrança retroativa com multa.'});
+      else if(F12>P.mei*.75)add(pj,{t:'Planeje a saída do MEI antes de bater o limite',prazo:'Próximos meses',quem:'Contador',tipo:'',steps:[`Você está em ${pct(F12/P.mei)} do limite anual.`,'Simule o Simples Nacional como ME.'],msg:'Olá! Estou perto do limite do MEI. Pode simular como ficaria como ME no Simples?',why:'Migrar planejado evita multa e cobrança retroativa.'});
+      else add(pj,{t:'Continue como MEI: é o regime mais barato para você',prazo:'Revisar anualmente',quem:'Você',tipo:'ok',steps:['Pague o DAS todo mês e entregue a declaração anual (DASN-SIMEI).'],msg:'—',why:'O MEI tem custo fixo mensal baixo e segue fora do IBS/CBS por fora.'});
+    }
+    // EI -> SLU
+    if(nat==='ei')add(pj,{t:'Transforme sua empresa individual em SLU para proteger seu patrimônio',prazo:'Próximos 60 dias',quem:'Contador',tipo:'',
+      steps:['A transformação de EI em SLU é feita na Junta Comercial, sem mudar o CNPJ.','Depois disso, dívidas da empresa deixam de alcançar seus bens pessoais (salvo fraude).'],
+      msg:'Olá! Quero transformar meu empresário individual em sociedade limitada unipessoal (SLU), mantendo o CNPJ. Pode cuidar disso e me dizer o custo?',
+      why:'No empresário individual o patrimônio da pessoa e da empresa é o mesmo.'});
+    if(nat==='sa'&&F12<P.simplesTeto)add(pj,{t:'Avalie se a S.A. ainda faz sentido para o seu porte',prazo:'Próximo ano',quem:'Contador + advogado',tipo:'',
+      steps:['S.A. tem custos de publicação, livros e governança.','Uma LTDA costuma ser mais barata para empresas menores, salvo planos de investidores.'],msg:'Olá! Minha empresa é S.A. e fatura menos de R$ 4,8 milhões. Vale transformar em LTDA?',why:'Empresas pequenas raramente precisam da estrutura de uma S.A.'});
+    // pró-labore obrigatório
+    if(nat!=='mei'&&prolab===0&&!a.folha_ns)add(pj,{t:'Defina um pró-labore mensal para os sócios que trabalham',prazo:'A partir do próximo mês',quem:'Contador',tipo:'urg',
+      steps:['Sócio que trabalha na empresa deve ter pró-labore com INSS.','Um valor próximo ao salário mínimo atende à exigência; o restante pode ir como lucro.'],
+      msg:'Olá! Os sócios não recebem pró-labore hoje. Pode definir um valor mínimo adequado, com INSS, e manter o restante como distribuição de lucros?',
+      why:'Sem pró-labore, a Receita pode tratar os lucros distribuídos como remuneração e cobrar INSS sobre eles.'});
+    // Fator R
+    if(reg==='simples'&&['servico_b2b','liberal'].includes(a.ativ)&&F>0){
+      const fr=folha/F;
+      if(fr<.28){const extra=.28*F-folha, g=F12*.07-extra*12*.385;
+        if(g>0){economia+=g;add(pj,{t:`Aumente o pró-labore em ${brl(extra)} por mês para pagar o Simples mais barato`,prazo:'A partir do próximo mês',quem:'Contador',tipo:'urg',valor:g,valorLab:'economia líquida/ano',
+          steps:[`Sua folha é ${pct(fr)} do faturamento; com 28% ou mais, a atividade sai do Anexo V (a partir de 15,5%) para o Anexo III (a partir de 6%).`,`Isso exige cerca de ${brl(extra)} a mais de pró-labore por mês.`,'O cálculo já desconta INSS e IR sobre o pró-labore extra.','Confirme com o contador se o seu CNAE está sujeito ao Fator R.'],
+          msg:`Olá! Minha folha está em ${pct(fr)} do faturamento. Quero avaliar aumentar o pró-labore para atingir o Fator R de 28% e tributar no Anexo III. Pode simular a economia líquida?`,
+          why:'No Simples, várias atividades de serviço pagam menos quando a folha, incluindo pró-labore, chega a 28% da receita (Fator R).'})}
+      } else add(pj,{t:'Mantenha a folha acima de 28% do faturamento (Fator R)',prazo:'Todo mês',quem:'Contador',tipo:'ok',steps:[`Hoje: ${pct(fr)}.`,'Se o faturamento crescer, ajuste o pró-labore para não cair abaixo de 28%.'],msg:'Olá! Podemos monitorar o Fator R todo mês para eu não cair no Anexo V?',why:'Abaixo de 28% a alíquota do Simples sobe bastante para várias atividades de serviço.'});
+    }
+    // Simples: híbrido
+    if(reg==='simples'){const hib=b2b>=.5||a.ativ==='comercio'||a.ativ==='industria';
+      if(hib){const cred=F12*compP*CBS27;economia+=cred;
+        add(pj,{t:'Peça ao contador para avaliar o regime híbrido do Simples',prazo:'Até 30/10/2026',quem:'Contador',tipo:'urg',valor:cred,valorLab:'créditos/ano',
+          steps:['Envie a mensagem hoje: o prazo para jan–jun/2027 é 30/10/2026.','Dá para cancelar de 03/11 a 20/12/2026.','Depois, a escolha é revista a cada semestre.'],
+          msg:'Olá! Quero avaliar a opção pelo recolhimento do IBS e da CBS fora do DAS a partir de janeiro/2027 (Resolução CGSN 194/2026). Vendo principalmente para empresas e quero que meus clientes tomem crédito integral. Pode simular e me confirmar hoje?',
+          why:'No Simples puro seu cliente empresa toma pouco crédito e suas compras viram custo.'});}
+      else add(pj,{t:'Continue no Simples puro em 2027',prazo:'Revisar em mar/2027',quem:'Você',tipo:'ok',steps:['Não opte pelo IBS/CBS fora do DAS para jan–jun/2027.'],msg:'Olá! Vou manter o Simples sem a opção pelo IBS/CBS fora do DAS no 1º semestre de 2027. Reavaliamos em março?',why:'Vendendo para pessoas e com poucas compras, o Simples puro segue mais barato.'});}
+    // preço 2027
+    if(reg==='presumido'||reg==='real'){
+      const pis=reg==='presumido'?F*.0365:Math.max(0,F*.0925*(1-compP)), base=F-pis, r=CBS27*(1-red), cons=base*(1+r)/F-1, pjc=base/F-1;
+      add(pj,{t:`Atualize a tabela de preços: preço-base ${pct(pjc)} e CBS de ${pct(r)} destacada na nota`,prazo:'Até 31/12/2026',quem:'Você + contador',tipo:'',
+        steps:[`Novo preço-base = preço atual × ${(base/F).toLocaleString('pt-BR',{maximumFractionDigits:3})}.`,`Para o consumidor o total sobe ${pct(cons)}; para empresas, o custo efetivo cai ${pct(-pjc)}.`,'Configure o emissor de nota com os novos tributos.',`Horizonte: no sistema completo (2033), IBS+CBS estimados em ${pct(IVA_REF)} (Resolução CGIBS 14/2026, sujeita a ajuste). Planeje preços e contratos longos com essa referência.`],
+        msg:`Olá! A partir de 01/01/2027 vamos emitir nota com a CBS destacada (${pct(r)}). Pode configurar o emissor e revisar comigo a tabela de preços sem PIS/Cofins?`,
+        clientes:b2b>=.5?'Prezado cliente, a partir de janeiro/2027 nossas notas passam a destacar a CBS, que substitui PIS e Cofins. Nosso preço-base será reduzido e o imposto destacado poderá ser aproveitado como crédito pela sua empresa. Na prática, seu custo efetivo diminui.':null,
+        why:'Em 2027 PIS e Cofins acabam e a CBS entra destacada. Esse ajuste mantém o que você ganha hoje.'});
+      const presIR=serv?(.32*.25+.32*.09):(.08*.25+.12*.09), irP=F12*presIR, irR=F12*margP*.34;
+      if(reg==='presumido'&&irR<irP*.9){economia+=irP-irR;add(pj,{t:'Peça uma simulação do Lucro Real para 2027',prazo:'Até 31/01/2027',quem:'Contador',tipo:'',valor:irP-irR,valorLab:'possível economia/ano',
+        steps:[`IRPJ/CSLL estimados: Presumido ${brl(irP)} × Real ${brl(irR)}.`,'A opção vale para o ano inteiro.'],msg:'Olá! Minha margem está abaixo da presumida pela lei. Pode comparar Presumido e Real para 2027 antes do primeiro pagamento?',why:'No Real o imposto é sobre o lucro de verdade.'})}
+      if(reg==='real'&&irP<irR*.9){economia+=irR-irP;add(pj,{t:'Peça uma simulação do Lucro Presumido para 2027',prazo:'Até 31/01/2027',quem:'Contador',tipo:'',valor:irR-irP,valorLab:'possível economia/ano',
+        steps:[`IRPJ/CSLL estimados: Real ${brl(irR)} × Presumido ${brl(irP)}.`],msg:'Olá! Minha margem está acima da presumida. Pode comparar Presumido e Real para 2027?',why:'Com margem alta, a base presumida pode ser menor que o lucro real.'})}
+      if(reg==='presumido'&&F12>5e6){const extra=(F12-5e6)*.1*presIR;protegido+=extra;add(pj,{t:'Avalie ação contra o acréscimo do Lucro Presumido',prazo:'Próximos 30 dias',quem:'Advogado',tipo:'',valor:extra,valorLab:'em disputa/ano',
+        steps:['Há liminares favoráveis e ADI no STF.'],msg:'Olá! Minha empresa no Presumido fatura acima de R$ 5 milhões e foi atingida pelo acréscimo de 10% na presunção (LC 224/2025). Quero avaliar medida judicial.',why:'Desde 2026 a base presumida subiu 10% sobre a receita acima de R$ 5 milhões.'})}
+    }
+    if(reg!=='mei'&&(reg!=='simples'||b2b>=.5))add(pj,{t:'Mapeie o regime dos seus 10 maiores fornecedores',prazo:'Até 31/12/2026',quem:'Você',tipo:'',
+      steps:['Pergunte se recolherão CBS/IBS destacados na nota em 2027.','Priorize quem gera crédito cheio e paga em dia.'],msg:'Olá! Em 2027 vocês recolherão CBS e IBS no regime regular (destacados na nota) ou dentro do Simples?',why:'Você só aproveita o crédito do imposto que o fornecedor pagou.'});
+    if(red===.3)add(pj,{t:'Separe na nota os serviços da sua profissão dos demais',prazo:'Até 31/12/2026',quem:'Contador',tipo:'',steps:['Itens de nota diferentes para serviço técnico e acessório.','Guarde contratos que mostrem o vínculo com sua habilitação.'],msg:'Olá! Quero aplicar a redução de 30% de IBS/CBS para profissão regulamentada (LC 214/2025, art. 103). Pode separar os itens no emissor?',why:'A redução só vale para o serviço ligado à habilitação.'});
+    if(red===.6)add(pj,{t:'Separe as receitas com redução de 60%',prazo:'Até 31/12/2026',quem:'Contador',tipo:'ok',steps:['Estética, cursos livres e venda de produtos pagam alíquota cheia.'],msg:'Olá! Pode separar no emissor as receitas de saúde/educação (redução de 60%) das demais a partir de 2027?',why:'LC 214/2025, art. 128.'});
+    if(b2b>=.5&&reg!=='mei')add(pj,{t:'Inclua cláusula de reajuste tributário nos contratos',prazo:'Antes das renovações',quem:'Advogado',tipo:'',steps:['Revise contratos com prazo maior que 12 meses.'],msg:'Olá! Preciso de uma cláusula de reequilíbrio por mudança de tributos (CBS/IBS) nos meus contratos. Pode preparar um modelo?',why:'Sem ela, mudança de alíquota sai da sua margem.'});
+    const bens=a.bens||[];
+    if(bens.includes('socio_imovel'))add(pj,{t:'Formalize o aluguel do seu imóvel para a empresa',prazo:'Até 31/12/2026',quem:'Contador + advogado',tipo:'',steps:['Avalie o aluguel de mercado e guarde a prova (laudo ou anúncios de imóveis parecidos).','Assine contrato entre você (ou sua holding) e a empresa.','Confira o efeito no seu IR e no da empresa.','A partir de 2027, uso gratuito ou abaixo do mercado entre partes relacionadas pode pagar IBS/CBS sobre o valor de mercado (LC 214/2025, arts. 5º, IV, e 12, §4º, IV).'],msg:'Olá! A empresa usa um imóvel meu sem pagar aluguel. Quero formalizar a locação a preço de mercado. Pode simular os efeitos?',why:'A vantagem depende do regime da empresa e de quem recebe o aluguel.'});
+    if(bens.includes('pj_imovel'))add(pj,{t:'Avalie levar o imóvel para uma empresa patrimonial',prazo:'1º semestre/2027',quem:'Contador + advogado',tipo:'',steps:['Simule ITBI, cartório e aluguel de mercado.'],msg:'Olá! Quero avaliar transferir o imóvel da empresa para uma patrimonial que alugue à operacional. Pode simular custos e economia?',why:'Protege o patrimônio dos riscos da operação.'});
+    // R4: uso gratuito por partes relacionadas
+    if(bens.includes('usogratis'))add(pj,{t:'Cobre preço de mercado quando sócio ou parente usa bens da empresa',prazo:'Até 31/12/2026',quem:'Contador + advogado',tipo:'urg',
+      steps:['Liste carros, imóveis e outros bens da empresa usados por sócios, cônjuges ou parentes até 3º grau.','A partir de 2027, ceder de graça ou abaixo do mercado a parte relacionada é fato gerador de IBS/CBS sobre o valor de mercado (LC 214/2025, arts. 5º, IV, e 12, §4º, IV).','Escolha para cada bem: contrato a preço de mercado, transferência para o sócio ou devolução à empresa.','Guarde prova do preço (laudo ou anúncios comparáveis). Sem ela, o fisco arbitra o valor (Decreto 12.955/2026, art. 14).'],
+      msg:'Olá! Sócios ou parentes usam bens da empresa sem pagar ou pagando pouco. A partir de 2027 isso pode gerar IBS/CBS sobre o valor de mercado. Podemos mapear os bens e formalizar contratos a preço de mercado ainda em 2026?',
+      why:'Além do risco antigo de distribuição disfarçada de lucro no IR, a reforma passou a tributar no consumo o uso gratuito entre partes relacionadas.'});
+    // R2: condomínio comercial
+    if(bens.includes('condominio')){const rc=a.condrec;
+      add(pj,{t:rc==='menos80'?'Seu condomínio passa a pagar IBS/CBS em 2027: organize as receitas':'Decida se o condomínio entra no regime regular do IBS/CBS',prazo:'Até 31/12/2026',quem:'Contador + síndico',tipo:rc==='menos80'?'urg':'',
+        steps:rc==='menos80'?['Com taxas abaixo de 80% da receita total, estacionamento, publicidade, antenas, eventos e locação de áreas comuns pagam IBS/CBS (LC 214/2025, art. 26, §2º, II).','As taxas condominiais continuam fora; o crédito das compras é proporcional à parte tributada (ex.: 30% da receita tributada → 30% dos créditos).','Separe em contas próprias as receitas condominiais e as de exploração econômica, e acompanhe o percentual todo mês.','A lei não diz se o teste dos 80% é mensal ou anual: combine com o contador a medição mais conservadora.']:
+          ['Em regra o condomínio não paga IBS/CBS sobre as taxas (LC 214/2025, art. 26).','Pode optar pelo regime regular: tributa todas as saídas, mas credita segurança, limpeza, manutenção, elevadores e ar-condicionado, e os condôminos empresas creditam as cotas.','Vale mais quando a maioria dos condôminos são empresas que aproveitam crédito. A opção dura no mínimo 12 meses.','Se as receitas de estacionamento, publicidade e eventos passarem de 20% do total, a tributação passa a ser obrigatória sobre elas.'],
+        msg:'Olá! Administro um condomínio comercial. Precisamos (1) medir quanto da receita vem das taxas e quanto de estacionamento, publicidade e eventos, (2) simular a opção pelo regime regular do IBS/CBS e (3) preparar a emissão de NFS-e para as cobranças a partir de 01/12/2026. Podemos fazer isso ainda este ano?',
+        why:'A LC 214/2025 deu tratamento próprio aos condomínios. A NFS-e para taxas condominiais é exigida desde 01/12/2026 (Ato Conjunto RFB/CGIBS 4/2026).'});}
+    // R5 e R8: produtos
+    const prod=a.prod||[];
+    if(prod.includes('seletivo'))add(pj,{t:'Prepare preços e estoque para o Imposto Seletivo de 2027',prazo:'Até 31/12/2026',quem:'Contador',tipo:'urg',
+      steps:['O Imposto Seletivo começa em 2027 sobre fumo, bebidas alcoólicas, bebidas açucaradas (só NCM 2202.10.00), carros de passeio e de carga (caminhões fora), barcos, aeronaves, minérios e apostas.','As alíquotas ainda dependem de lei: acompanhe a publicação e tenha um cenário de preço pronto.','Confira o NCM de cada produto contra o Anexo XVII da LC 214/2025: um código errado muda o imposto.','O Imposto Seletivo não gera crédito para quem compra de você: ele entra inteiro no preço.'],
+      msg:'Olá! Vendemos produtos sujeitos ao Imposto Seletivo a partir de 2027. Pode revisar o NCM de cada item contra o Anexo XVII da LC 214/2025 e montar um cenário de preços para quando as alíquotas saírem?',
+      why:'O IS é custo final, sem crédito, e a classificação fiscal do produto decide se ele incide.'});
+    if(prod.includes('zero')&&(reg==='presumido'||reg==='real')){const g=F12*.4*.00925;protegido+=g;
+      add(pj,{t:'Avalie ação contra o PIS/Cofins que passou a incidir nos seus produtos com alíquota zero',prazo:'Próximos 30 dias',quem:'Contador + advogado',tipo:'cinza',valor:g,valorLab:'estimado/ano',
+        steps:['Desde abril/2026, a LC 224/2025 cobra 10% da alíquota padrão sobre produtos antes isentos ou com alíquota zero (cerca de 0,925% de PIS/Cofins).','Há ações questionando o corte, inclusive porque o cliente não recebe crédito correspondente.','Em 2027 PIS e Cofins acabam: o ganho de uma ação fica limitado ao que foi pago em 2026.','A estimativa supõe 40% das vendas nesses produtos.'],
+        msg:'Olá! Vendemos produtos que tinham PIS/Cofins zero e passaram a pagar 10% da alíquota padrão pela LC 224/2025. Vale entrar com ação para afastar a cobrança e recuperar o que pagamos em 2026?',
+        why:'O corte linear de benefícios da LC 224/2025 alcançou isenções e alíquotas zero, e a constitucionalidade está em disputa.'});}
+    /* ---- prevenção: eficiência antes do problema ---- */
+    const carga=reg==='mei'?0:(reg==='simples'?(a.ativ==='comercio'?.08:.12):(reg==='presumido'?(serv?.1633:.1133):.14));
+    if(reg!=='mei'&&F>0)add(pj,{t:`Separe ${pct(carga)} de todo recebimento numa conta só para impostos`,prazo:'A partir do próximo mês',quem:'Você',tipo:'ok',valor:F*carga,valorLab:'por mês para reservar',
+      steps:['Abra uma conta ou aplicação de liquidez diária só para impostos.','Programe transferência automática a cada recebimento.','Imposto atrasado custa multa de até 20% mais Selic: a reserva evita a dívida antes de ela existir.'],
+      msg:`Olá! Qual percentual do faturamento devo reservar todo mês para cobrir os impostos da empresa? Estimei ${pct(carga)}.`,
+      why:'A maior parte das dívidas tributárias de pequenas empresas nasce de falta de caixa no vencimento, não de má-fé.'});
+    if(reg!=='mei')add(pj,{t:'Marque um check-up tributário anual em novembro',prazo:'Todo ano, em novembro',quem:'Contador',tipo:'',
+      steps:['Revisar o regime para o ano seguinte (a opção é feita no primeiro pagamento de janeiro).','Planejar a distribuição de lucros e o pró-labore do ano seguinte.','Fazer aportes em PGBL e doações incentivadas antes de 31/12.','Conferir certidões negativas e parcelamentos ativos.'],
+      msg:'Olá! Quero agendar todo mês de novembro uma revisão tributária: regime do ano seguinte, distribuição de lucros, pró-labore, PGBL e certidões. Podemos marcar a deste ano?',
+      why:'As principais decisões tributárias têm prazo fixo no início do ano; decidir em novembro evita perder a janela.'});
+    if(reg==='presumido'||reg==='simples')add(pj,{t:'Distribua lucro acima do presumido só com contabilidade completa',prazo:'Antes da próxima distribuição',quem:'Contador',tipo:'',
+      steps:['Sem escrituração contábil, só é isento o lucro presumido pela lei (ex.: 32% da receita de serviços menos impostos).','Com balanço e livro diário, todo o lucro contábil pode ser distribuído com as regras de isenção.','Peça balancetes mensais e o livro diário registrado.'],
+      msg:'Olá! Vou distribuir lucros acima da base presumida. A empresa tem escrituração contábil completa (balanço e diário) para comprovar o lucro? Se não, podemos começar?',
+      why:'Lucro distribuído acima do presumido sem contabilidade pode ser tributado como rendimento comum na pessoa física.'});
+    if(a.ativ==='comercio'&&reg==='simples'&&a.mono!=='nao'){const g=F12*.3*.035;economia+=g;
+      add(pj,{t:'Pare de pagar PIS/Cofins em dobro nos produtos monofásicos e recupere 5 anos',prazo:'Até 31/12/2026',quem:'Contador',tipo:'urg',valor:g,valorLab:'economia estimada/ano',
+        steps:['Bebidas frias, perfumaria, cosméticos, medicamentos, autopeças e combustíveis já têm PIS/Cofins recolhido pela indústria.','No Simples, a receita desses produtos deve ser marcada como monofásica no PGDAS para não pagar de novo.','Peça também a recuperação dos últimos 5 anos pagos a mais.','PIS e Cofins deixam de existir em 2027: apure e protocole o pedido ainda em 2026, enquanto os sistemas e as apurações estão abertos.'],
+        msg:'Olá! Vendo produtos monofásicos (perfumaria, bebidas, autopeças etc.). Pode conferir se estamos segregando essas receitas no PGDAS e recuperar o PIS/Cofins pago a mais nos últimos 5 anos?',
+        why:'É um dos erros mais comuns no comércio do Simples. A estimativa supõe 30% das vendas em produtos monofásicos.'});}
+    if(a.ativ==='liberal'&&reg!=='simples')add(pj,{t:'Peça o ISS fixo por profissional (sociedade uniprofissional)',prazo:'Próximos 60 dias',quem:'Contador',tipo:'',valor:F12*.03,valorLab:'estimado/ano',
+      steps:['Sociedades de profissionais habilitados (advogados, contadores, médicos, engenheiros) podem pagar ISS por valor fixo por sócio, não sobre o faturamento.','Exige que todos os sócios exerçam a mesma profissão e respondam pessoalmente pelo serviço.','Vale até 2032: o ISS será substituído pelo IBS em 2033.'],
+      msg:'Olá! Nossa sociedade é formada só por profissionais habilitados. Podemos pedir o regime de ISS fixo por profissional na prefeitura? Quanto economizaríamos até 2032?',
+      why:'O ISS fixo (Decreto-Lei 406/68, art. 9º) costuma custar uma fração do ISS sobre o faturamento. As regras variam por município.'});
+    if(reg==='real'&&margP>=.17)add(pj,{t:'Use Juros sobre Capital Próprio para remunerar os sócios',prazo:'Antes do fechamento do ano',quem:'Contador',tipo:'',
+      steps:['A empresa deduz o JCP do IRPJ/CSLL (34%); o sócio paga IR na fonte sobre ele.','O limite é a TJLP sobre o patrimônio líquido ajustado e metade do lucro.','Confira a alíquota de IR vigente sobre JCP e se o patrimônio líquido comporta.'],
+      msg:'Olá! A empresa está no Lucro Real e tem lucro relevante. Pode calcular quanto podemos pagar de Juros sobre Capital Próprio este ano e a economia líquida?',
+      why:'O JCP transforma parte do lucro em despesa dedutível, com tributação menor na pessoa física do que a economia na empresa.'});
+    if(reg==='real'||reg==='presumido')add(pj,{t:'Faça uma revisão fiscal dos últimos 5 anos para recuperar impostos pagos a mais',prazo:'1º semestre/2027',quem:'Contador ou consultoria',tipo:'',
+      steps:['Revisar créditos de PIS/Cofins (insumos, energia, aluguéis, fretes) antes de acabarem em 2027.','Conferir ICMS-ST, retenções em nota e INSS sobre verbas que não deveriam ser tributadas.','Muitas consultorias cobram só um percentual do que recuperam.'],
+      msg:'Olá! Antes da extinção de PIS/Cofins em 2027, quero revisar os últimos 5 anos para recuperar créditos e impostos pagos a mais. Você faz ou indica alguém que trabalhe por êxito?',
+      why:'Créditos de PIS/Cofins dos últimos 5 anos ainda podem ser recuperados e compensados; depois de 2027 a janela fica mais estreita.'});
+  }
+  /* ---------- DÍVIDAS: tributo se negocia ---------- */
+  const dvs=(a.divida||[]).filter(x=>x!=='nenhum'), V=(a.divval||0)/Math.max(1,dvs.length), cap=a.divcap||'parcelado';
+  const pequeno=a.frente==='pf'||['mei','ei','slu'].includes(a.nat)||(isPJ(a)&&(a.fat||0)*12<=P.simplesTeto);
+  if(dvs.includes('omisso')){const multa=V*.75;economia+=multa;
+    add(dv,{t:'Regularize por conta própria antes de ser fiscalizado: sem multa',prazo:'Antes de qualquer intimação',quem:'Contador',tipo:'urg',valor:multa,valorLab:'de multa evitada',
+      steps:['Entregue ou retifique a declaração que deixou de informar o imposto.','Pague o valor integral com juros (Selic), à vista, em DARF.','Faça isso antes de receber qualquer intimação ou termo de fiscalização: depois disso perde o benefício.'],
+      msg:'Olá! Identifiquei imposto que não foi declarado e ainda não foi cobrado. Quero fazer a denúncia espontânea (art. 138 do CTN): retificar a declaração e pagar à vista com juros, sem multa. Pode calcular o valor e preparar?',
+      why:'Pagando antes da fiscalização, a Receita não cobra multa (art. 138 do CTN; Solução de Consulta COSIT 233). Se for autuado depois, a multa de ofício é de 75%.'});}
+  if(dvs.includes('pgfn')){
+    const dMax=pequeno?.70:.65, dEst=cap==='apertado'?dMax*.8:(cap==='avista'&&pequeno?.5:dMax*.5), g=V*dEst;economia+=g;
+    const peq=pequeno&&V<=97000;
+    add(dv,{t:peq&&cap==='avista'?'Quite a dívida ativa federal à vista com 50% de desconto':'Negocie a dívida ativa federal na transação da PGFN',prazo:'Até 29/01/2027',quem:'Você ou contador',tipo:'urg',valor:g,valorLab:'desconto estimado',
+      steps:peq?['Modalidade de pequeno valor (até 60 salários mínimos por inscrição): 50% de desconto à vista, ou entrada de 5% e saldo em 7 a 55 meses com 30% a 45%.','Acesse o portal Regularize com sua conta gov.br e simule.','Pague a primeira parcela até o último dia útil do mês da adesão.']
+        :[`Modalidade por capacidade de pagamento: entrada de 6% e saldo em até ${pequeno?133:114} parcelas.`,`Desconto de até 100% de juros e multas, limitado a ${pct(dMax)} da dívida. O percentual depende da sua classificação (A a D) no Regularize: quanto pior a situação, maior o desconto.`,'Consulte a classificação no Regularize antes de decidir; se a capacidade de pagamento estiver superestimada, peça revisão.',V>500000?'Dívidas grandes podem ser pagas em parte com precatórios ou prejuízo fiscal: veja a ação abaixo.':null].filter(Boolean),
+      msg:`Olá! Tenho dívida ativa da União de cerca de ${brl(V)}. Quero aderir à transação do Edital PGFN 6/2026 (prazo 29/01/2027). Pode consultar minha classificação no Regularize, simular a melhor modalidade e, se for o caso, pedir revisão da capacidade de pagamento?`,
+      why:'A transação tributária (Lei 13.988/2020) permite desconto de juros, multas e encargos. Quem tem dívida ativa federal e não adere paga o valor cheio com 20% de encargo legal.'});
+    if(V>500000)add(dv,{t:'Pague parte da dívida com precatórios comprados com deságio',prazo:'Junto com a adesão',quem:'Advogado',tipo:'',valor:V*.3*.4,valorLab:'ganho estimado',
+      steps:['Precatórios federais são vendidos no mercado com deságio (frequentemente 20% a 40%).','A transação federal aceita precatórios para amortizar o saldo (Lei 14.375/2022).','Exija certidão do precatório, cessão registrada no tribunal e due diligence do cedente.'],
+      msg:`Olá! Quero avaliar comprar precatórios federais com deságio para amortizar parte de uma dívida de ${brl(V)} na transação da PGFN. Pode verificar a viabilidade e indicar cedentes confiáveis?`,
+      why:'Você quita R$ 1 de dívida pagando menos de R$ 1 pelo precatório.'});
+  }
+  if(dvs.includes('rfb'))add(dv,{t:'Débito federal ainda não inscrito: compare parcelar agora ou transacionar depois',prazo:'Próximos 30 dias',quem:'Contador',tipo:'cinza',
+      steps:['Parcelamento comum na Receita: até 60 meses, sem desconto, mantém a certidão positiva com efeito de negativa.','Transação da Receita (editais 9 e 10/2026) para débitos em discussão administrativa.','Esperar a inscrição em dívida ativa abre os descontos da PGFN, mas soma 20% de encargo e bloqueia certidões até a adesão.'],
+      msg:'Olá! Tenho débito federal ainda não inscrito em dívida ativa. Pode comparar: parcelar agora na Receita, aderir a um edital de transação da Receita ou aguardar a inscrição para transacionar com a PGFN?',
+      risco:{exp:V*.2,itens:['Esperar a inscrição é legal, mas acrescenta o encargo legal de 20% se não houver desconto suficiente.','Sem certidão negativa, a empresa pode perder licitações, crédito bancário e venda de imóveis.','Pode haver protesto da CDA e inclusão no CADIN.']},
+      why:'Os maiores descontos costumam aparecer na dívida ativa, não antes. Mas a espera tem custo e risco.'});
+  if(dvs.includes('estadual'))add(dv,{t:a.uf==='SP'?'Acompanhe o próximo edital do Acordo Paulista para IPVA, ICMS e ITCMD':'Procure o programa de renegociação do seu estado',prazo:'Assim que abrir',quem:'Você',tipo:'',valor:V*.4,valorLab:'desconto possível',
+      steps:a.uf==='SP'?['Os editais do Acordo Paulista chegaram a dar até 75% de desconto e 120 parcelas, aceitando precatórios.','O último prazo de adesão confirmado foi 27/02/2026; consulte acordopaulista.sp.gov.br.','Enquanto não abre, não parcele no programa comum se o desconto esperado for maior.']
+        :['Procure "transação" ou "Refis" no site da Secretaria da Fazenda ou da Procuradoria do seu estado.','Compare com o parcelamento comum.'],
+      msg:a.uf==='SP'?`Olá! Tenho cerca de ${brl(V)} em dívidas estaduais (IPVA/ICMS) em dívida ativa de SP. Pode me avisar quando abrir o próximo edital do Acordo Paulista e simular a adesão?`:`Olá! Tenho dívidas estaduais em atraso. Há algum programa de transação ou Refis aberto no estado?`,
+      why:'Estados abrem programas de desconto periodicamente; aderir no programa certo vale muito mais que parcelar no comum.'});
+  if(dvs.includes('municipal'))add(dv,{t:'Verifique o programa de parcelamento incentivado da prefeitura',prazo:'Próximos 30 dias',quem:'Você',tipo:'',
+      steps:['Prefeituras costumam abrir PPI ou Refis para IPTU e ISS com desconto de juros e multa.','Consulte o site da prefeitura ou o portal do contribuinte.'],
+      msg:'Olá! Tenho débitos de IPTU/ISS em atraso. Existe programa de parcelamento incentivado aberto na prefeitura?',why:'Programas municipais reduzem juros e multa.'});
+  const ord={urg:0,nao:1,'':2,cinza:3,ok:4};[dd,pf,pj,dv].forEach(L=>L.sort((x,y)=>ord[x.tipo]-ord[y.tipo]));
+  return {dd,pf,pj,dv,economia,protegido,recuperar};
+}
+
+function card(x){
+  const d=document.createElement('article');d.className='act '+x.tipo;
+  const quem=/Advogado/.test(x.quem)&&!/Contador/.test(x.quem)?'o advogado':(/RH/.test(x.msg)?'o RH':'o contador');
+  d.innerHTML=`<div class="ahead"><span class="num"></span><h3></h3></div>
+    <div class="meta"><span class="tag ${x.tipo==='urg'||x.tipo==='nao'?'d':''}">${x.prazo}</span><span class="tag">${x.quem}</span>${x.tipo==='cinza'?'<span class="tag z">Zona cinzenta</span>':''}${x.valor?`<span class="tag m">${brl(x.valor)} ${x.valorLab}</span>`:''}</div>
+    <ol class="steps"></ol>
+    ${x.msg&&x.msg!=='—'?`<div class="msg"><span class="lab">Mensagem pronta para ${quem}</span><pre></pre><button class="copy">Copiar mensagem</button></div>`:''}
+    ${x.clientes?'<div class="msg"><span class="lab">Aviso pronto para seus clientes</span><pre></pre><button class="copy">Copiar aviso</button></div>':''}
+    ${x.risco?`<div class="risk"><span><b>Se o fisco questionar:</b> até ${brl(x.risco.exp)} por ano questionado (imposto + multa de 75% + juros). O fisco tem 5 anos para cobrar.</span><ul>${x.risco.itens.map(i=>`<li>${i}</li>`).join('')}</ul></div>`:''}
+    <details class="why"><summary>Por quê?</summary><p></p></details>`;
+  d.querySelector('h3').textContent=x.t;
+  const ol=d.querySelector('.steps');x.steps.forEach(s=>{const li=document.createElement('li');li.textContent=s;ol.appendChild(li)});
+  const pres=d.querySelectorAll('pre');let i=0;if(x.msg&&x.msg!=='—')pres[i++].textContent=x.msg;if(x.clientes)pres[i].textContent=x.clientes;
+  d.querySelector('.why p').textContent=x.why;
+  d.querySelectorAll('.copy').forEach((b,j)=>b.onclick=()=>copy(pres[j].textContent,b));
+  return d;
+}
+
+function plan(example){
+  if(example)A=JSON.parse(JSON.stringify(EXEMPLO));
+  setProg(1,1);
+  const {dd,pf,pj,dv,economia,protegido,recuperar}=build(A);const all=[...dd,...pf,...pj,...dv];
+  const urg=all.filter(x=>x.tipo==='urg'||x.tipo==='nao').length, expo=all.reduce((t,x)=>t+(x.risco?x.risco.exp:0),0), ncz=all.filter(x=>x.tipo==='cinza').length;
+  app.innerHTML=`<div class="ph"><span class="k">${example?'Plano de exemplo · sócio de consultoria no Lucro Real com carros, casa de praia e barco':'Seu plano de ação'}</span>
+    <h2>Você pode pagar ${brl(economia)} a menos por ano${recuperar?` e receber ${brl(recuperar)} de volta`:''}.</h2><p class="hint" style="margin:0">${all.length} ações${urg?`, ${urg} urgentes`:''}, com o passo a passo e a mensagem pronta para cada uma.</p></div>
+    <div class="stats"><div class="stat"><div class="n">${all.length}</div><div class="l">ações no plano</div></div>
+    <div class="stat"><div class="n">${brl(economia)}</div><div class="l">a menos por ano</div></div>${recuperar?`<div class="stat"><div class="n">${brl(recuperar)}</div><div class="l">para receber de volta</div></div>`:''}
+    <div class="stat"><div class="n">${brl(protegido)}</div><div class="l">retido ou em risco por ano</div></div>${ncz?`<div class="stat"><div class="n">${brl(expo)}</div><div class="l">exposição das ${ncz} ações de zona cinzenta, se questionadas</div></div>`:''}</div>
+    <div id="secs"></div><div id="ia"></div>
+    <div class="again"><button class="btn primary" id="redo">${example?'Fazer o meu plano':'Refazer com outras respostas'}</button><button class="btn" id="copyall">Copiar plano inteiro</button></div>`;
+  const secs=document.getElementById('secs');
+  [['Dinheiro de volta e impostos do dia a dia',dd],['Sua pessoa física',pf],['Sua empresa',pj],['Pendências com o fisco',dv]].forEach(([nome,L])=>{if(!L.length)return;
+    const h=document.createElement('div');h.className='sec';h.innerHTML=`<h3>${nome}</h3><span>${L.length} ações</span>`;secs.appendChild(h);
+    const box=document.createElement('div');box.className='actions';L.forEach(x=>box.appendChild(card(x)));secs.appendChild(box)});
+  setupIA(all);iaRespostas=[];chatTurns=[];
+  document.getElementById('redo').onclick=()=>{A=EMPTY();step=0;render()};
+  document.getElementById('copyall').onclick=e=>copy(all.map((x,i)=>`${i+1}. ${x.t}\nPrazo: ${x.prazo} · Responsável: ${x.quem}\n- ${x.steps.join('\n- ')}${x.msg&&x.msg!=='—'?`\nMensagem: ${x.msg}`:''}`).join('\n\n'),e.target);
+  window.scrollTo({top:0});
+}
+
+/* ======================= CAMADA DE IA ======================= */
+const REGRAS=`Você é a Bússola Tributária, assistente de eficiência tributária no Brasil (novembro de 2026), para pessoas físicas e pequenas e médias empresas.
+OBJETIVO: achar onde a pessoa ou empresa pode pagar menos imposto ou receber dinheiro de volta, inclusive em impostos que todos acham impossível reduzir (IPTU, IPVA, ITBI, combustível, IR, INSS). POLÍTICA: recomende ações VERDES (lícitas e usuais) e CINZAS (planejamento agressivo, com fundamento legal e substância econômica real). Toda ação cinza traz a exposição se o fisco questionar: imposto + multa de ofício de 75% + juros Selic, prazo de 5 anos. Nunca recomende simulação, sede de fachada, aluguel abaixo do piso de mercado, omissão de receita, offshore não declarada ou fracionamento artificial; se o usuário sugerir algo assim, explique em uma frase o risco e ofereça a versão defensável. Linguagem simples, sem juridiquês, orientada a ação. Use [VERIFICAR] quando não tiver certeza de um número ou prazo.
+FATOS-CHAVE: Lei 15.270/2025: IR isento até R$ 5 mil/mês; retenção de 10% sobre dividendos acima de R$ 50 mil/mês por empresa pagadora; IRPF mínimo para renda > R$ 600 mil/ano, alíquota (renda/60.000) − 10, até 10%. Reforma do consumo (EC 132, LC 214/2025, LC 227/2026): CBS 2027 calculada pelo TCU em 11,3% (Senado fixa até 15/12/2026); IBS 0,1% em 2027–2028; ICMS e ISS caem de 2029 a 2032; sistema completo em 2033; crédito amplo, folha não gera crédito; redução de 30% para profissões regulamentadas e de 60% para saúde, educação, alimentos; Simples pode recolher IBS/CBS por fora (opção para jan–jun/2027 até 30/10/2026, cancelamento de 03/11 a 20/12/2026); pessoa física com mais de 3 imóveis e aluguel > R$ 240 mil/ano vira contribuinte em 2027, locação com redução de 70%; split payment opcional em 2027 e obrigatório em 2028. LC 224/2025: presunção do Lucro Presumido +10% sobre receita acima de R$ 5 milhões (há liminares). Simples: Fator R de 28% leva serviços do Anexo V ao III; MEI até R$ 81 mil/ano. IRPF: dependente R$ 2.275,08; educação até R$ 3.561,50 por pessoa; saúde sem limite; desconto simplificado até R$ 16.754,34; PGBL até 12% da renda tributável no modelo completo; doações incentivadas até 6% do IR. IPVA de locadora 1% em SC (Lei 7.543/88, art. 5º, IV, locação ≥ 50% da receita); STF ADI 4376 (ago/2026) impede SP de cobrar IPVA já pago regularmente em outro estado; Tema 708 vincula o veículo ao estabelecimento real. Holding patrimonial: aluguel tributado perto de 14,5% no Presumido contra até 27,5% na pessoa física; imunidade de ITBI na integralização (Temas 796 e 1.348). ITBI cobrado sobre valor de referência acima da escritura pode ser restituído (STJ Tema 1.113, 5 anos). IPVA SP: isento para carros fabricados até 2005; PCD isento até R$ 70 mil de valor venal. Reembolso de km comprovado é indenizatório. Aposentado com doença grave é isento de IR e pode restituir 5 anos. INSS acima do teto em dois empregos é restituível. Venda de imóvel isenta com recompra em 180 dias ou único imóvel até R$ 440 mil; ações isentas até R$ 20 mil/mês. Monofásicos no Simples; ISS fixo para sociedades uniprofissionais; JCP no Lucro Real; recuperação de PIS/Cofins dos últimos 5 anos; transação PGFN Edital 6/2026 até 29/01/2027; denúncia espontânea sem multa. Sinopse Tributária Mattos Filho 2026-27: Resolução CGIBS 14/2026 estima IBS+CBS total em 27,91%; condomínio não paga IBS/CBS sobre taxas, mas paga sobre estacionamento, publicidade e eventos se taxas < 80% da receita, e pode optar pelo regime regular; NFS-e de taxas condominiais desde 01/12/2026; doação sem contrapartida fica fora do IBS/CBS, com encargo paga sobre a parte onerosa; uso gratuito ou abaixo do mercado entre partes relacionadas (até 3º grau) paga IBS/CBS sobre valor de mercado; Imposto Seletivo em 2027 sobre fumo, álcool, bebidas açucaradas 2202.10.00, carros (caminhões fora), barcos, aeronaves, minérios e apostas, alíquotas ainda não fixadas, sem crédito; IOF/Seguros extinto em 2027 (VGBL acima de R$ 600 mil/ano paga 5% em 2026), seguros com IBS/CBS estimados em 10,85% em 2027-28; LC 224/2025 cobra 10% da alíquota padrão sobre isenções e alíquotas zero de PIS/Cofins desde abril/2026 (há ações).`;
+let sampleP=null, dbP=null, iaRespostas=[], chatTurns=[], ctlA=null, ctlC=null;
+const useCap=n=>(window.claude&&typeof window.claude.use==='function')?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const getSample=()=>sampleP||(sampleP=useCap('sample'));
+const getDb=()=>dbP||(dbP=useCap('db'));
+const iaErro=e=>({not_granted:'Você não autorizou o uso da IA nesta página.',sampling_disabled:'A IA não está disponível para esta conta.',rate_limited:'Muitas consultas seguidas. Tente de novo em alguns minutos.',invalid_json:'A resposta veio incompleta. Clique de novo para tentar outra vez.',refused:'A IA não respondeu a esse pedido. Reformule e tente de novo.',session_expired:'Sua sessão expirou. Entre de novo no Claude.'}[e&&e.code]||'Não foi possível consultar a IA agora. Tente de novo.');
+function contexto(acts){
+  return `RESPOSTAS DO USUÁRIO (JSON; "notas" são textos livres que ele escreveu em cada pergunta):\n${JSON.stringify(A)}\n\nRESPOSTAS ÀS PERGUNTAS DE ACOMPANHAMENTO:\n${iaRespostas.map(r=>'- '+r.q+' → '+r.r).join('\n')||'(nenhuma)'}\n\nAÇÕES QUE O PLANO JÁ TEM (não repita):\n${acts.map(x=>'- '+x.t).join('\n')}`;
+}
+async function setupIA(acts){
+  const box=document.getElementById('ia');if(!box)return;
+  const s=await getSample();
+  if(!s){box.innerHTML='';return}
+  box.innerHTML=`<div class="iabox"><div class="sec"><h3>Análise com IA</h3><span>usa sua conta Claude</span></div>
+    <p class="hint">A IA lê todas as respostas, inclusive o que você escreveu, e procura oportunidades que as regras fixas não cobrem. Na primeira vez, o Claude pede sua autorização.</p>
+    <div class="nav" style="justify-content:flex-start"><button class="btn primary" id="iago">Analisar minhas respostas com IA</button><button class="btn" id="iastop" hidden>Parar</button></div>
+    <p class="iastat" id="iastat" aria-live="polite"></p><div id="iaout"></div>
+    <div class="iachat"><label for="iaq"><b>Pergunte à Bússola</b></label>
+      <textarea id="iaq" class="txt" rows="2" placeholder="Ex.: vale abrir uma holding se eu vou vender um imóvel em 2027?"></textarea>
+      <div class="nav" style="justify-content:flex-start"><button class="btn" id="iaask">Perguntar</button></div><div id="iaans" class="iaans" aria-live="polite"></div></div></div>`;
+  document.getElementById('iago').onclick=()=>analisar(acts);
+  document.getElementById('iastop').onclick=()=>ctlA&&ctlA.abort();
+  document.getElementById('iaask').onclick=()=>perguntar(acts);
+}
+async function analisar(acts){
+  const s=await getSample();if(!s)return;
+  const go=document.getElementById('iago'),stop=document.getElementById('iastop'),st=document.getElementById('iastat'),out=document.getElementById('iaout');
+  go.disabled=true;stop.hidden=false;st.textContent='Analisando suas respostas… pode levar até um minuto.';
+  ctlA=new AbortController();
+  const prompt=`${REGRAS}\n\n${contexto(acts)}\n\nTAREFA: analise a situação, principalmente o que o usuário escreveu nas notas, e devolva SOMENTE um JSON neste formato:\n{"resumo":"2 frases com o diagnóstico","acoes":[{"t":"título no imperativo","prazo":"...","quem":"Você|Contador|Advogado|Contador + advogado","tipo":"verde|cinza|urgente","valor":numero_ou_null,"valorLab":"economia/ano ou similar","steps":["passo 1","passo 2"],"msg":"mensagem pronta para o contador ou advogado","why":"1 frase","exposicao":numero_ou_null,"riscos":["ponto que o fisco questiona"]}],"perguntas":[{"q":"pergunta curta e genérica, sem dados pessoais","motivo":"por que ajuda"}]}\nNo máximo 5 ações novas e 3 perguntas. "exposicao" e "riscos" só para tipo cinza. Valores em reais por ano, estimados a partir das respostas.`;
+  try{
+    const r=await s.json(prompt,{signal:ctlA.signal,cache:false});
+    st.textContent='';out.innerHTML='';
+    if(r&&r.resumo){const p=document.createElement('p');p.className='iaresumo';p.textContent=r.resumo;out.appendChild(p)}
+    const L=(r&&Array.isArray(r.acoes)?r.acoes:[]).filter(x=>x&&x.t).map(x=>({t:String(x.t),prazo:String(x.prazo||'A definir'),quem:String(x.quem||'Contador'),
+      tipo:x.tipo==='cinza'?'cinza':(x.tipo==='urgente'?'urg':''),valor:+x.valor||0,valorLab:String(x.valorLab||'estimado/ano'),
+      steps:Array.isArray(x.steps)?x.steps.map(String):[],msg:String(x.msg||'—'),why:String(x.why||''),
+      risco:x.tipo==='cinza'&&(+x.exposicao>0||Array.isArray(x.riscos))?{exp:+x.exposicao||0,itens:(x.riscos||[]).map(String)}:null}));
+    if(L.length){const box=document.createElement('div');box.className='actions';L.forEach(x=>{const c=card(x);const t=document.createElement('span');t.className='tag ia';t.textContent='Sugerida pela IA';c.querySelector('.meta').prepend(t);box.appendChild(c)});out.appendChild(box)}
+    else{const p=document.createElement('p');p.className='hint';p.textContent='A IA não encontrou ações além das que já estão no plano.';out.appendChild(p)}
+    const Qs=(r&&Array.isArray(r.perguntas)?r.perguntas:[]).filter(q=>q&&q.q).slice(0,3);
+    if(Qs.length){
+      const f=document.createElement('div');f.className='iaqs';f.innerHTML='<h4>A IA quer saber mais</h4>';
+      Qs.forEach((q,i)=>{const w=document.createElement('div');w.className='inrow';w.innerHTML=`<label for="iaqq${i}"></label><small class="hint"></small><textarea id="iaqq${i}" class="txt" rows="2"></textarea>`;
+        w.querySelector('label').textContent=q.q;w.querySelector('small').textContent=q.motivo||'';f.appendChild(w)});
+      const b=document.createElement('button');b.className='btn primary';b.textContent='Atualizar a análise com essas respostas';
+      b.onclick=()=>{Qs.forEach((q,i)=>{const v=document.getElementById('iaqq'+i).value.trim();if(v)iaRespostas.push({q:String(q.q),r:v})});analisar(acts)};
+      f.appendChild(b);out.appendChild(f);
+      aprender(Qs);
+    }
+  }catch(e){st.textContent=e&&e.code==='cancelled'?'Análise interrompida.':iaErro(e);if(e&&['not_granted','sampling_disabled'].includes(e.code))go.hidden=true}
+  finally{go.disabled=false;stop.hidden=true;go.textContent='Analisar de novo'}
+}
+async function aprender(Qs){
+  const db=await getDb();if(!db)return;
+  const u=await useCap('user');const uid=u&&typeof u.id==='function'?await u.id().catch(()=>null):null;if(!uid)return;
+  const perfil={frente:A.frente||'',ativ:A.ativ||'',reg:A.reg||'',nat:A.nat||''};
+  for(const q of Qs){try{await db.doc('aprendizado/'+uid).collection('perguntas').add({q:String(q.q).slice(0,300),motivo:String(q.motivo||'').slice(0,300),perfil,dia:new Date().toISOString().slice(0,10)})}catch(e){return}}
+}
+async function perguntar(acts){
+  const s=await getSample();if(!s)return;
+  const ta=document.getElementById('iaq'),ans=document.getElementById('iaans'),b=document.getElementById('iaask');
+  const txt=ta.value.trim();if(!txt)return;
+  chatTurns.push({role:'user',content:txt});ta.value='';b.disabled=true;
+  const item=document.createElement('div');item.className='iamsg';const qd=document.createElement('p');qd.className='iaq';qd.textContent=txt;const ad=document.createElement('p');ad.className='iaa';ad.textContent='Pensando…';item.append(qd,ad);ans.appendChild(item);
+  ctlC=new AbortController();
+  const lead={role:'user',content:`${REGRAS}\n\n${contexto(acts)}\n\nResponda às perguntas do usuário em até 150 palavras, com a ação concreta e os números quando houver. Sem markdown.`};
+  try{const r=await s([lead,...chatTurns.slice(-8)],{cache:false,signal:ctlC.signal,onText:({text})=>{ad.textContent=text}});chatTurns.push({role:'assistant',content:r.text})}
+  catch(e){ad.textContent=(e&&e.text)||iaErro(e);chatTurns.pop()}
+  finally{b.disabled=false}
+}
+
+function copy(text,btn){const old=btn.textContent;const done=()=>{btn.textContent='Copiado';setTimeout(()=>btn.textContent=old,1600)};
+  const fb=()=>{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){btn.textContent='Selecione e copie'}t.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb();}
+intro();
+})();
+</script>
+
+</body>
+</html>
